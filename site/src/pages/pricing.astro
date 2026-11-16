@@ -1,0 +1,97 @@
+---
+// Free and Pro. Pro is planned, not built: the page says so, shows no price, and asks who is interested.
+import Site from '../layouts/Site.astro';
+import catalog from '../data/catalog.json';
+
+const base = import.meta.env.BASE_URL.replace(/\/?$/, '/');
+const NOTIFY = 'mailto:hello@getpenates.com?subject=' + encodeURIComponent('Penates Pro: tell me when it is ready');
+const free = [
+  'Any website as a desktop app, as many as you like',
+  'Its own window, icon, taskbar entry and separate login',
+  `The app catalog: ${catalog.length} sites with ready-made fixes, and counting`,
+  'Tray icon, start minimized or in the tray, per-app window options',
+  'Signed updates for Penates and for your apps',
+  'Export and import your apps (logins never included)',
+  'Linux, Windows and macOS',
+  'MIT licensed, no account, no telemetry',
+];
+const pro = [
+  ['Sync', 'Your apps and settings on all your computers. Logins stay on each computer.'],
+  ['Team catalogs', 'Your own catalog of apps and fixes, shared with your team.'],
+  ['Managed setup', 'Roll out the same apps to every computer in a team.'],
+  ['Priority support', 'Answers first, from the people who make Penates.'],
+];
+---
+
+<Site title="Pricing: Penates" description="Penates is free and open source. Penates Pro, with sync and team features, is planned.">
+  <main class="wrap pricing">
+    <header class="pricing-head">
+      <h1>Free, with Pro to come</h1>
+      <p class="lede">
+        Everything Penates does today is free and open source, and stays that way. Pro is planned for the things
+        that need servers and people: sync and teams.
+      </p>
+    </header>
+
+    <div class="plans">
+      <section class="card plan">
+        <h2>Free</h2>
+        <p class="price">$0 <span>forever</span></p>
+        <ul>{free.map((f) => <li>{f}</li>)}</ul>
+        <a class="button" href={base + '#download'}>Download</a>
+      </section>
+
+      <section class="card plan soon" aria-describedby="soon-note">
+        <h2>Pro <span class="badge">Coming soon</span></h2>
+        <p class="price muted">Price not set yet</p>
+        <p class="plus">Everything in Free, plus:</p>
+        <ul>{pro.map(([t, d]) => <li><b>{t}.</b> {d}</li>)}</ul>
+        <a class="button ghost" href={NOTIFY}>Get notified</a>
+        <p id="soon-note" class="fine">Pro isn't built yet, and what it includes may change. Asking to be notified is the best way to shape it.</p>
+      </section>
+    </div>
+
+    <section class="faq">
+      <h2>Questions</h2>
+      <h3>Will anything move from Free to Pro?</h3>
+      <p>No. Pro adds services that cost money to run. It never takes features away from Free, and Penates stays MIT licensed.</p>
+      <h3>Why have Pro at all?</h3>
+      <p>Sync needs servers, and teams need support. Pro pays for both, and for keeping Penates and its app catalog going.</p>
+      <h3>Will Pro need an account?</h3>
+      <p>Only for Pro's own services, such as sync. Penates itself never needs one.</p>
+    </section>
+  </main>
+</Site>
+
+<style>
+  .pricing { padding: clamp(2.5rem, 6vw, 4.5rem) 0 4rem; }
+  .pricing-head { max-width: 42rem; margin-bottom: 2.4rem; }
+  .pricing-head h1 { font-size: clamp(2.2rem, 1.6rem + 2.4vw, 3.2rem); margin: 0 0 1rem; }
+  .pricing-head .lede { margin: 0; }
+  .plans { display: grid; gap: 1.2rem; grid-template-columns: repeat(auto-fit, minmax(min(100%, 340px), 1fr)); align-items: start; }
+  .plan { display: flex; flex-direction: column; gap: 0.6rem; padding: 1.8rem; }
+  .plan h2 { margin: 0; display: flex; align-items: center; gap: 0.7rem; flex-wrap: wrap; }
+  .price { margin: 0; font: 700 2.4rem/1.1 'Space Grotesk Variable', system-ui, sans-serif; letter-spacing: -0.03em; }
+  .price span { font-size: 1rem; font-weight: 500; color: var(--muted); letter-spacing: 0; }
+  .price.muted { font-size: 1.15rem; font-weight: 600; color: var(--muted); padding: 0.75rem 0 0.45rem; }
+  .plan ul { list-style: none; margin: 0.4rem 0 1rem; padding: 0; display: grid; gap: 0.55rem; }
+  .plan li { padding-left: 1.6rem; position: relative; }
+  .plan li::before {
+    content: ''; position: absolute; left: 0; top: 0.45em; width: 0.9rem; height: 0.5rem;
+    border-left: 2px solid var(--accent); border-bottom: 2px solid var(--accent); transform: rotate(-45deg);
+  }
+  .plan .button { align-self: flex-start; }
+  .soon { border-style: dashed; background: transparent; color: var(--muted); }
+  .soon h2, .soon b { color: var(--fg); }
+  .soon li::before { border-color: var(--muted); }
+  .plus { margin: 0; font-weight: 600; }
+  .badge {
+    font: 600 0.75rem system-ui, sans-serif; letter-spacing: 0.02em; padding: 0.25rem 0.6rem; border-radius: 999px;
+    border: 1px solid var(--line); color: var(--muted);
+  }
+  .fine { margin: 0.4rem 0 0; font-size: 0.85rem; }
+  .faq { margin-top: 3.5rem; max-width: 42rem; }
+  .faq h2 { font-size: 1.6rem; }
+  .faq h3 { font-size: 1.05rem; margin: 1.4rem 0 0.3rem; }
+  .faq p { margin: 0; color: var(--muted); }
+</style>
