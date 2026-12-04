@@ -98,5 +98,9 @@ Full reference: [docs/CLI.md](docs/CLI.md).
 ## Docs
 [Architecture](docs/ARCHITECTURE.md) · [CLI](docs/CLI.md) · [Configuration](docs/CONFIGURATION.md) · [Theming](docs/THEMING.md) · [Updates](docs/UPDATES.md) · [Sharing](docs/SHARING.md) · [Packaging](docs/PACKAGING.md) · [Releasing](docs/RELEASING.md) · [Status](docs/STATUS.md) · [Changelog](CHANGELOG.md)
 
+## Support
+
+The project is free. If you find it useful and want to say thanks, you can [buy me a coffee on Ko-fi](https://ko-fi.com/natetronn). It's entirely optional.
+
 ## License
 MIT. See [LICENSE](LICENSE).
