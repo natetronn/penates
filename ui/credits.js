@@ -58,7 +58,7 @@ window.PENATES_CREDITS = [
   ["colorchoice", "1.0.5", "MIT OR Apache-2.0", "https://github.com/rust-cli/anstyle.git"],
   ["combine", "4.6.9", "MIT", "https://github.com/Marwes/combine"],
   ["constant_time_eq", "0.6.1", "CC0-1.0 OR MIT-0 OR Apache-2.0", "https://codeberg.org/cesarb/constant_time_eq"],
-  ["cookie", "0.18.2", "MIT OR Apache-2.0", "https://github.com/SergioBenitez/cookie-rs"],
+  ["cookie", "0.18.3", "MIT OR Apache-2.0", "https://github.com/SergioBenitez/cookie-rs"],
   ["core-foundation", "0.10.1", "MIT OR Apache-2.0", "https://github.com/servo/core-foundation-rs"],
   ["core-foundation", "0.9.4", "MIT OR Apache-2.0", "https://github.com/servo/core-foundation-rs"],
   ["core-foundation-sys", "0.8.7", "MIT OR Apache-2.0", "https://github.com/servo/core-foundation-rs"],
