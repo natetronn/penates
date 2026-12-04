@@ -14,15 +14,15 @@ import { join } from 'node:path';
 
 const root = new URL('../..', import.meta.url).pathname;
 const site = new URL('..', import.meta.url).pathname;
-const REPO = 'https://github.com/Natetronn/penates/blob/main/';
+const REPO = 'https://github.com/natetronn/penates/blob/main/';
 
 // Where the docs, screenshots, logo and demo come from: the latest release, or the working copy.
 let src = root;
 if (!process.argv.includes('--local')) {
-  const latest = await fetch('https://github.com/Natetronn/penates/releases/latest', { redirect: 'manual' });
+  const latest = await fetch('https://github.com/natetronn/penates/releases/latest', { redirect: 'manual' });
   const tag = latest.headers.get('location')?.match(/\/tag\/([^/?#]+)/)?.[1];
   if (!tag) throw new Error('could not find the latest release (run with --local to use the working copy)');
-  const archive = await fetch(`https://github.com/Natetronn/penates/archive/refs/tags/${tag}.tar.gz`);
+  const archive = await fetch(`https://github.com/natetronn/penates/archive/refs/tags/${tag}.tar.gz`);
   if (!archive.ok) throw new Error(`could not download ${tag}: ${archive.status}`);
   src = mkdtempSync(join(tmpdir(), 'penates-release-'));
   writeFileSync(join(src, 'source.tar.gz'), Buffer.from(await archive.arrayBuffer()));
@@ -74,7 +74,7 @@ cpSync(join(src, 'design/preview/penates-manager.html'), join(site, 'public/demo
 // The catalog as people get it: the live file, or Penates's built-in copy when offline.
 let catalog;
 try {
-  const res = await fetch('https://raw.githubusercontent.com/Natetronn/penates-apps/main/catalog.json', { signal: AbortSignal.timeout(10000) });
+  const res = await fetch('https://raw.githubusercontent.com/natetronn/penates-apps/main/catalog.json', { signal: AbortSignal.timeout(10000) });
   if (!res.ok) throw new Error(res.statusText);
   catalog = await res.json();
 } catch {

@@ -828,7 +828,7 @@ async function renderSettings() {
 }
 
 // ---- about ----
-const RELEASES_URL = "https://github.com/Natetronn/penates/releases/latest";
+const RELEASES_URL = "https://github.com/natetronn/penates/releases/latest";
 const SITE_URL = "https://getpenates.com/";
 function openAbout() { showAboutMain(false); $("about").showModal(); }
 

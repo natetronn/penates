@@ -6,7 +6,7 @@ use crate::{log, store, updates::BUILD_VERSION};
 use serde::Serialize;
 
 /// Where reports go: the bug form of Penates's issue tracker, whose fields the link fills in.
-pub const ISSUES: &str = "https://github.com/Natetronn/penates/issues/new";
+pub const ISSUES: &str = "https://github.com/natetronn/penates/issues/new";
 /// How many log lines a report shows.
 pub const LOG_LINES: usize = 40;
 /// Longest link the report makes; browsers and GitHub refuse much longer ones. Older log lines are left
@@ -245,7 +245,7 @@ mod tests {
         let r = build("It froze when I clicked https://example.org/private/page", Some("WebKitGTK 2.48.3"));
         assert!(r.text.starts_with(&format!("Penates {BUILD_VERSION} (")));
         assert!(r.text.contains("Web view: WebKitGTK 2.48.3"));
-        assert!(r.link.starts_with("https://github.com/Natetronn/penates/issues/new?template=bug.yml&what="));
+        assert!(r.link.starts_with("https://github.com/natetronn/penates/issues/new?template=bug.yml&what="));
         assert!(r.link.contains("example.org%2F%E2%80%A6"), "the description is redacted too: {}", r.link);
         assert!(!r.link.contains("private"));
         assert!(r.link.len() <= MAX_LINK);

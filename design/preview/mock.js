@@ -48,7 +48,7 @@ const sample = [['linear', 'Linear', 'https://linear.app/', false], ['cloudflare
 const H = {
   list_apps: () => ({ apps: clone(db).sort((a, b) => a.name.localeCompare(b.name)), broken: [] }),
   app_version: () => VERSION,
-  async check_self_update() { await wait(500); return { current: VERSION, version: NEXT, notes: 'Sample update, shown so the preview has something to install.', can_install: true, package_manager: false, releases_page: 'https://github.com/Natetronn/penates/releases/latest' }; },
+  async check_self_update() { await wait(500); return { current: VERSION, version: NEXT, notes: 'Sample update, shown so the preview has something to install.', can_install: true, package_manager: false, releases_page: 'https://github.com/natetronn/penates/releases/latest' }; },
   async install_self_update() { await wait(800); say('Would download Penates ' + NEXT + ', verify its signature, install it and restart (preview only).'); },
   cache_info: ({ id }) => ({ bytes: (find(id).name.length * 7340032) % 94371840 + 3145728, running: false }),
   async clear_cache({ id }) { await wait(400); find(id); return 12582912; },
@@ -125,7 +125,7 @@ const H = {
     const e = { id: change ? f[0] : a.id.replace(/_/g, '-'), version: v, name: a.name, url: a.url };
     if (a.internal_hosts.length) e.internal_hosts = a.internal_hosts; if (a.user_agent) e.user_agent = a.user_agent; if (a.inject_css) e.inject_css = a.inject_css;
     e.notes = notes;
-    return { kind: change ? 'change' : 'new', json: JSON.stringify(e, null, 2) + '\n', url: 'https://github.com/Natetronn/penates-apps/' + (change ? 'issues/new' : 'new/main/apps') };
+    return { kind: change ? 'change' : 'new', json: JSON.stringify(e, null, 2) + '\n', url: 'https://github.com/natetronn/penates-apps/' + (change ? 'issues/new' : 'new/main/apps') };
   },
   get_update_settings: () => ({ ...settings }),
   get_export_folder: () => ({ chosen: exportDir, folder: exportDir || '/home/you/Downloads' }),
@@ -155,7 +155,7 @@ const H = {
       + '\n\nRecent log (oldest first, 2 lines):\n2026-11-16T07:12:03Z WARN 0.1.5 app discord: popup window: the window could not be created'
       + '\n2026-11-16T07:14:40Z ERROR 0.1.5 manager: could not reach https://example.org/… (timed out)\n';
     return { text, left_out: 0, log: '/home/you/.local/share/penates/logs/penates.log',
-      link: 'https://github.com/Natetronn/penates/issues/new?template=bug.yml&what=' + encodeURIComponent(what || '') + '&report=' + encodeURIComponent(text) };
+      link: 'https://github.com/natetronn/penates/issues/new?template=bug.yml&what=' + encodeURIComponent(what || '') + '&report=' + encodeURIComponent(text) };
   },
   log_ui_error() {},
   clear_log() {},

@@ -8,7 +8,7 @@ import edit from '../assets/screens/manager-edit.png';
 import settings from '../assets/screens/manager-settings.png';
 import catalog from '../data/catalog.json';
 
-const RELEASES = 'https://github.com/Natetronn/penates/releases/latest';
+const RELEASES = 'https://github.com/natetronn/penates/releases/latest';
 // The chips under the hero: the catalog's Popular picks (or these, in a catalog without them), then a link to all.
 const FEATURED = ['figma', 'slack', 'gmail', 'notion', 'discord', 'spotify', 'chatgpt', 'claude', 'github'];
 const picks = catalog.filter((a) => a.popular);
@@ -207,7 +207,7 @@ launcher: ~/.local/share/applications/penates-github.desktop</span>
         if (button) button.textContent = `Download for ${names[os]}`;
       }
       const link = (text: string, url: string) => Object.assign(document.createElement('a'), { textContent: text, href: url });
-      fetch('https://api.github.com/repos/Natetronn/penates/releases/latest', { headers: { Accept: 'application/vnd.github+json' } })
+      fetch('https://api.github.com/repos/natetronn/penates/releases/latest', { headers: { Accept: 'application/vnd.github+json' } })
         .then((r) => (r.ok ? r.json() : Promise.reject(r.status)))
         .then((release: { tag_name?: string; assets?: Asset[] }) => {
           const assets = release.assets ?? [];

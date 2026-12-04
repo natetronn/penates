@@ -11,7 +11,7 @@ file, so prefer fetching only the files a check needs.
 """
 import collections, datetime, json, os, subprocess, sys
 
-REPO = os.environ.get("GITHUB_REPOSITORY", "Natetronn/penates")
+REPO = os.environ.get("GITHUB_REPOSITORY", "natetronn/penates")
 KINDS = [  # (file name test, platform)
     (lambda n: n == "latest.json", "update checks (latest.json)"),
     (lambda n: n.endswith(".AppImage"), "Linux: AppImage"),

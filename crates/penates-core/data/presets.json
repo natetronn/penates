@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "_comment": "Built-in copy of the Penates app catalog (github.com/Natetronn/penates-apps), used when it cannot be reached. Refresh it from catalog.json before each release.",
+  "_comment": "Built-in copy of the Penates app catalog (github.com/natetronn/penates-apps), used when it cannot be reached. Refresh it from catalog.json before each release.",
   "catalog": [
     {
       "id": "chatgpt",

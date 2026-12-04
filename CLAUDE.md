@@ -13,7 +13,7 @@ Linux (WebKitGTK) is the main platform; Windows and macOS are built, tested and 
 - `site/`: the website and docs (Astro + Starlight, served by Cloudflare Workers at getpenates.com). It describes the
   latest release: `site/scripts/sync.mjs` copies in that release's `docs/*.md`, screenshots, logo and preview (`--local`:
   the working copy) and the live catalog; edit those at their source.
-- Presets (per-site fixes) live in a separate repo, `Natetronn/penates-apps`; `crates/penates-core/data/presets.json`
+- Presets (per-site fixes) live in a separate repo, `natetronn/penates-apps`; `crates/penates-core/data/presets.json`
   is the built-in copy of its `catalog.json`.
 - Docs: `docs/*.md` (architecture, CLI, configuration, updates, sharing, packaging, releasing, status).
 

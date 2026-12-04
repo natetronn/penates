@@ -81,7 +81,7 @@ const out = [
   '',
   'The website is built from the open-source packages below. For each license text, the packages under it are',
   'listed with their copyright notices. Generated from the installed packages by site/scripts/licenses.mjs.',
-  'The Penates app has its own list: https://github.com/Natetronn/penates/blob/main/THIRD-PARTY-LICENSES.txt',
+  'The Penates app has its own list: https://github.com/natetronn/penates/blob/main/THIRD-PARTY-LICENSES.txt',
   '',
 ];
 for (const [body, members] of ordered) {

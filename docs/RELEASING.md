@@ -1,6 +1,6 @@
 # Releasing
 
-Releases live on `Natetronn/penates`: installers, the in-app update file (`latest.json`), the AUR
+Releases live on `natetronn/penates`: installers, the in-app update file (`latest.json`), the AUR
 tarball, an Arch package (`penates-bin-<ver>-1-x86_64.pkg.tar.zst`) and `SHA256SUMS` (the checksum of every
 other file) are attached to each GitHub release. Builds sit in a draft (visible only to the repo's owners)
 until you publish them.
@@ -16,7 +16,7 @@ until you publish them.
    `cargo check` so `Cargo.lock` picks up the new version (every `--locked` build fails otherwise).
    Move the `[Unreleased]` notes in `CHANGELOG.md` under the new version and add its compare link at the bottom.
    If dependencies changed, regenerate the credits and license texts: `python3 scripts/gen-credits.py` (CI checks them).
-   Refresh the built-in preset copy: `curl -fsSL https://raw.githubusercontent.com/Natetronn/penates-apps/main/catalog.json`
+   Refresh the built-in preset copy: `curl -fsSL https://raw.githubusercontent.com/natetronn/penates-apps/main/catalog.json`
    into `crates/penates-core/data/presets.json` (keep its `_comment`), or copy it from a `penates-apps` checkout.
    If the manager looks different, regenerate the screenshots in `docs/images/` from the real manager:
    `scripts/screenshots.sh` (an Arch container with a virtual display; needs docker).
@@ -45,7 +45,7 @@ fix, and tag again.
 
 ## In-App Updates
 The desktop app uses Tauri's updater. It reads
-`https://github.com/Natetronn/penates/releases/latest/download/latest.json`, verifies the
+`https://github.com/natetronn/penates/releases/latest/download/latest.json`, verifies the
 signature of the download with the public key in `src-tauri/tauri.conf.json`, installs, and restarts.
 
 | Install type | Updates |

@@ -17,7 +17,7 @@ pre-release (never "latest", so installed copies do not update to it) and the AU
 """
 import datetime, hashlib, json, pathlib, re, shutil, subprocess, sys
 
-REPO = "Natetronn/penates"
+REPO = "natetronn/penates"
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 
 

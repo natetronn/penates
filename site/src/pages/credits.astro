@@ -5,7 +5,7 @@ import Site from '../layouts/Site.astro';
 import pkgs from '../data/site-licenses.json';
 
 const base = import.meta.env.BASE_URL.replace(/\/?$/, '/');
-const REPO = 'https://github.com/Natetronn/penates';
+const REPO = 'https://github.com/natetronn/penates';
 const byLicense = Object.entries(
   pkgs.reduce<Record<string, number>>((n, p) => ((n[p.license] = (n[p.license] ?? 0) + 1), n), {}),
 ).sort((a, b) => b[1] - a[1]);

@@ -21,7 +21,7 @@ catalogs = []            # your own catalogs too: https:// or file:// URLs, or p
 check_on_start = true
 ```
 By default Penates reads the shared app catalog from
-[Natetronn/penates-apps](https://github.com/Natetronn/penates-apps) (`catalog.json`, built from one file per
+[natetronn/penates-apps](https://github.com/natetronn/penates-apps) (`catalog.json`, built from one file per
 app). New or fixed presets reach everyone without a new Penates release. To add or fix an app, use
 **⋮ → Share with the app catalog…** in the manager (or `penates submit <id> --notes "…"`): it opens GitHub with
 the entry filled in. Or open a pull request there by hand. When the catalog cannot be reached, Penates uses the copy built into each release

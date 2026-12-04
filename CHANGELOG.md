@@ -5,6 +5,9 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Version
 
 ## [Unreleased]
 
+### Changed
+- GitHub links and repo names use the account's lowercase name, `natetronn` (the old spelling still works).
+
 ## [0.1.5] - 2026-11-19
 Ctrl+Shift+T hides the toolbar and shows it again, a checksum file with every release, and App Catalog icons that change at once.
 
@@ -122,7 +125,7 @@ First release. Verified by hand on Linux (KDE Plasma, Wayland); Linux, Windows a
 - **Icons**: picked automatically, or chosen from a file or URL; Penates keeps its own copy in `~/.config/penates/icons/`.
 - **Export, import and backup**: one app or all of them to a `.penates` file (configs and icons, never cookies or logins); imports show what they would change before applying.
 - **Popular apps**: browse the app catalog under Create and add a ready-made app in one click (`penates catalog` lists it on the command line).
-- **Updates**: Penates checks for new versions of itself, and syncs small per-site fixes (presets) into your apps from the shared [penates-apps](https://github.com/Natetronn/penates-apps) catalog (GitHub, YouTube, YouTube Music, Notion, Proton Mail, Discord, WhatsApp, Spotify, Cloudflare, Tailscale), with a built-in copy for offline use. Both checks are in Settings → Updates.
+- **Updates**: Penates checks for new versions of itself, and syncs small per-site fixes (presets) into your apps from the shared [penates-apps](https://github.com/natetronn/penates-apps) catalog (GitHub, YouTube, YouTube Music, Notion, Proton Mail, Discord, WhatsApp, Spotify, Cloudflare, Tailscale), with a built-in copy for offline use. Both checks are in Settings → Updates.
 - **Manager**: Apps, Create, Updates and Settings tabs, an About dialog, light/dark/system, six accents and four looks (Penates, Nord, Solarized, High contrast), all from plain CSS tokens, keyboard friendly. Configs that no longer load are listed and can be removed.
 - **Packages**: AppImage, `.deb`, `.rpm`, Windows installer, macOS `.dmg`, an AUR package (`penates-bin`) and a portable tarball with an install script.
 
@@ -145,10 +148,10 @@ First release. Verified by hand on Linux (KDE Plasma, Wayland); Linux, Windows a
 - A page's own script can still navigate the window to another site (only link clicks are sent to the browser).
 - Two apps whose ids hash to the same loopback port lose single-window mode and the "is it running" check (rare).
 
-[Unreleased]: https://github.com/Natetronn/penates/compare/v0.1.5...HEAD
-[0.1.5]: https://github.com/Natetronn/penates/compare/v0.1.4...v0.1.5
-[0.1.4]: https://github.com/Natetronn/penates/compare/v0.1.3...v0.1.4
-[0.1.3]: https://github.com/Natetronn/penates/compare/v0.1.2...v0.1.3
-[0.1.2]: https://github.com/Natetronn/penates/compare/v0.1.1...v0.1.2
-[0.1.1]: https://github.com/Natetronn/penates/compare/v0.1.0...v0.1.1
-[0.1.0]: https://github.com/Natetronn/penates/releases/tag/v0.1.0
+[Unreleased]: https://github.com/natetronn/penates/compare/v0.1.5...HEAD
+[0.1.5]: https://github.com/natetronn/penates/compare/v0.1.4...v0.1.5
+[0.1.4]: https://github.com/natetronn/penates/compare/v0.1.3...v0.1.4
+[0.1.3]: https://github.com/natetronn/penates/compare/v0.1.2...v0.1.3
+[0.1.2]: https://github.com/natetronn/penates/compare/v0.1.1...v0.1.2
+[0.1.1]: https://github.com/natetronn/penates/compare/v0.1.0...v0.1.1
+[0.1.0]: https://github.com/natetronn/penates/releases/tag/v0.1.0

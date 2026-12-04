@@ -10,7 +10,7 @@ import { Steps, Tabs, TabItem, Aside } from '@astrojs/starlight/components';
 <Tabs syncKey="os">
   <TabItem label="Linux">
     Find your distribution. For the `.deb`, `.rpm` and AppImage, download the file from the
-    [releases page](https://github.com/Natetronn/penates/releases/latest) first. "In Penates" means it updates itself: new versions appear under **Updates**,
+    [releases page](https://github.com/natetronn/penates/releases/latest) first. "In Penates" means it updates itself: new versions appear under **Updates**,
     signed and checked before they install.
 
     | Distribution | Install | Updates |
@@ -51,7 +51,7 @@ import { Steps, Tabs, TabItem, Aside } from '@astrojs/starlight/components';
     ```sh
     sudo pacman -S --needed git base-devel rustup webkit2gtk-4.1 libayatana-appindicator
     rustup default stable
-    git clone https://github.com/Natetronn/penates && cd penates/packaging/arch
+    git clone https://github.com/natetronn/penates && cd penates/packaging/arch
     makepkg -si
     ```
 
@@ -61,13 +61,13 @@ import { Steps, Tabs, TabItem, Aside } from '@astrojs/starlight/components';
     install it for your user:
 
     ```sh
-    git clone https://github.com/Natetronn/penates && cd penates
+    git clone https://github.com/natetronn/penates && cd penates
     ./scripts/make-tarball.sh
     tar -xzf dist/penates-*.tar.gz -C /tmp && PREFIX=$HOME/.local /tmp/penates-*/install.sh
     ```
   </TabItem>
   <TabItem label="Windows">
-    Download the installer from the [releases page](https://github.com/Natetronn/penates/releases/latest) and run it. It installs Penates for your user, and
+    Download the installer from the [releases page](https://github.com/natetronn/penates/releases/latest) and run it. It installs Penates for your user, and
     Penates updates itself: new versions appear under **Updates**, signed and checked before they install.
 
     | Windows | Download | Updates |
@@ -81,7 +81,7 @@ import { Steps, Tabs, TabItem, Aside } from '@astrojs/starlight/components';
     </Aside>
   </TabItem>
   <TabItem label="macOS">
-    Download the `.dmg` for your Mac from the [releases page](https://github.com/Natetronn/penates/releases/latest), open it and drag Penates to Applications.
+    Download the `.dmg` for your Mac from the [releases page](https://github.com/natetronn/penates/releases/latest), open it and drag Penates to Applications.
     It needs macOS 14 (Sonoma) or later, and updates itself: new versions appear under **Updates**, signed and
     checked before they install.
 

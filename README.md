@@ -6,7 +6,7 @@ Built with Rust and [Tauri 2](https://v2.tauri.app/), with a command line tool a
 
 **[getpenates.com](https://getpenates.com)**: the website, with the docs and a clickable demo of the manager.
 
-**[Download the latest release](https://github.com/Natetronn/penates/releases/latest)**:
+**[Download the latest release](https://github.com/natetronn/penates/releases/latest)**:
 on Arch from the AUR, `paru -S penates-bin` (or `yay`, or `makepkg -si`); elsewhere the AppImage, `.deb` or `.rpm`; Windows installer; macOS `.dmg`. Every way, including building from git: [Getting Started](https://getpenates.com/getting-started/).
 
 <p align="center"><img src="docs/images/manager-apps.png" width="640" alt="The Penates manager listing five apps: Discord, GitHub, Notion, Proton Mail and YouTube Music"></p>
@@ -18,7 +18,7 @@ on Arch from the AUR, `paru -S penates-bin` (or `yay`, or `makepkg -si`); elsewh
 - **One command or a few clicks:** `penates create github.com` finds the site's name and icon (PWA manifest, apple-touch, favicon) and adds it to your application menu.
 - **A real app window per site:** own taskbar entry and icon, separate cookies and storage per app, single-window mode, optional system tray icon (color or grayscale), and it can start as a window, minimized or only in the tray.
 - **Per-app options:** window size, zoom, maximized/fullscreen/frameless, always on top, user agent, extra in-app hosts, custom CSS/JS, devtools, notification and camera/microphone permissions.
-- **App Catalog:** add known sites (GitHub, Notion, Discord, Proton Mail, YouTube and more) in one click from the **Catalog** tab, with Popular picks, categories and search, and small fixes such as in-app sign-in from the shared [penates-apps](https://github.com/Natetronn/penates-apps) catalog. Add catalogs of your own (a file or an address) alongside it, or use only yours.
+- **App Catalog:** add known sites (GitHub, Notion, Discord, Proton Mail, YouTube and more) in one click from the **Catalog** tab, with Popular picks, categories and search, and small fixes such as in-app sign-in from the shared [penates-apps](https://github.com/natetronn/penates-apps) catalog. Add catalogs of your own (a file or an address) alongside it, or use only yours.
 - **Smart links:** links to other sites open in your browser; same-site popups (sign-in flows) stay in the app; downloads go to your Downloads folder.
 - **Browser keys without a browser:** Alt+←/→ or the mouse's side buttons go back and forward, F5 or Ctrl+R reloads, Alt+Home goes to the app's start page, Ctrl+Shift+T hides or shows the toolbar, and F1 or Ctrl+/ lists these keys.
 - **A toolbar** per app (turn it off under Edit): back, forward, reload (stop while a page loads), start page, the page's address, the key list and Open in browser, in each site's own color, Penates's, or one you pick. Ctrl+Shift+T hides it while you need the room.
@@ -51,7 +51,7 @@ makepkg -si
 
 Each release also has an Arch package for `sudo pacman -U` (no automatic updates), and for other distributions an
 AppImage, `.deb` and `.rpm` that update themselves. Windows and macOS (14 or later) installers are on the
-[releases page](https://github.com/Natetronn/penates/releases/latest).
+[releases page](https://github.com/natetronn/penates/releases/latest).
 To check a download, get `SHA256SUMS` from the same release and run `sha256sum -c SHA256SUMS --ignore-missing`
 in the folder you downloaded to (macOS: `shasum -a 256 -c SHA256SUMS --ignore-missing`).
 
@@ -66,7 +66,7 @@ updates are signed and checked before they install.
 ```sh
 sudo pacman -S --needed git base-devel rustup webkit2gtk-4.1 libayatana-appindicator
 rustup default stable
-git clone https://github.com/Natetronn/penates && cd penates/packaging/arch
+git clone https://github.com/natetronn/penates && cd penates/packaging/arch
 makepkg -si                         # builds your checkout and installs penates + penates-desktop
 ```
 

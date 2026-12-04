@@ -4,7 +4,7 @@ Penates wraps sites you sign in to, so security reports are welcome.
 
 ## Reporting a Problem
 Please report security problems privately through GitHub:
-**[Report a vulnerability](https://github.com/Natetronn/penates/security/advisories/new)**
+**[Report a vulnerability](https://github.com/natetronn/penates/security/advisories/new)**
 (Security tab → Report a vulnerability). Do not open a public issue for them.
 
 Include what you found, how to reproduce it, and the Penates version and OS. You will get a reply as

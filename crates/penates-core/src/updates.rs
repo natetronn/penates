@@ -2,7 +2,7 @@
 //!  - Penates itself: the public `latest.json` published with each release (the same file Tauri's
 //!    updater reads; the desktop app installs from it, the CLI only reports).
 //!  - App presets: a catalog of per-site fixes synced into installed apps. By default the Penates
-//!    app catalog (github.com/Natetronn/penates-apps), or the built-in copy (`data/presets.json`) when it
+//!    app catalog (github.com/natetronn/penates-apps), or the built-in copy (`data/presets.json`) when it
 //!    cannot be reached; plus your own catalogs from settings (`[updates] catalogs`), whose entries replace
 //!    the Penates catalog's entries with the same id.
 
@@ -17,13 +17,13 @@ pub const CURRENT_VERSION: &str = env!("CARGO_PKG_VERSION");
 /// (set by build.rs).
 pub const BUILD_VERSION: &str = env!("PENATES_BUILD_VERSION");
 const BUILTIN: &str = include_str!("../data/presets.json");
-/// The shared preset catalog, built from github.com/Natetronn/penates-apps.
-pub const DEFAULT_CATALOG: &str = "https://raw.githubusercontent.com/Natetronn/penates-apps/main/catalog.json";
+/// The shared preset catalog, built from github.com/natetronn/penates-apps.
+pub const DEFAULT_CATALOG: &str = "https://raw.githubusercontent.com/natetronn/penates-apps/main/catalog.json";
 /// GitHub releases (installers and `latest.json`).
-pub const RELEASES_PAGE: &str = "https://github.com/Natetronn/penates/releases/latest";
-pub const LATEST_JSON: &str = "https://github.com/Natetronn/penates/releases/latest/download/latest.json";
+pub const RELEASES_PAGE: &str = "https://github.com/natetronn/penates/releases/latest";
+pub const LATEST_JSON: &str = "https://github.com/natetronn/penates/releases/latest/download/latest.json";
 /// The repository the app catalog is built from (submissions go there).
-pub const CATALOG_REPO: &str = "Natetronn/penates-apps";
+pub const CATALOG_REPO: &str = "natetronn/penates-apps";
 
 // ---- the preset catalog ----
 
@@ -407,7 +407,7 @@ mod tests {
         assert!(!s.json.contains("steal") && e.get("inject_js").is_none());
         let keys: Vec<&str> = s.json.lines().filter_map(|l| l.trim().strip_prefix('"')?.split('"').next()).filter(|k| k.chars().all(|c| c.is_ascii_lowercase() || c == '_')).collect();
         assert_eq!(keys, ["id", "version", "name", "url", "internal_hosts", "notes"]);
-        assert!(s.url.starts_with("https://github.com/Natetronn/penates-apps/new/main/apps?filename=my-tool.json&value="));
+        assert!(s.url.starts_with("https://github.com/natetronn/penates-apps/new/main/apps?filename=my-tool.json&value="));
         assert!(submission(&app, "   ").is_err());
         assert!(submission(&WebApp { url: "http://tool.example.org/".into(), ..app }, "x").is_err());
     }
