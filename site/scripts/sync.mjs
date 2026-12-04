@@ -30,12 +30,18 @@ if (!process.argv.includes('--local')) {
   console.log(`site content from ${tag}`);
 }
 
+// The GitHub account was renamed to lowercase natetronn (2026-12). Releases made before that spell it
+// Natetronn in their links; GitHub ignores the case, but the site should match the account. Only links
+// change: "Natetronn" as a name stays as it is.
+const accountLinks = (text) =>
+  text.replace(/((?:github\.com|githubusercontent\.com|api\.github\.com\/repos)\/)Natetronn\b/g, '$1natetronn');
+
 // Docs: Starlight wants a title in frontmatter; the repo's docs open with "# Title" so GitHub renders them well.
 const docsOut = join(site, 'src/content/docs/docs');
 rmSync(docsOut, { recursive: true, force: true });
 mkdirSync(docsOut, { recursive: true });
 for (const file of readdirSync(join(src, 'docs')).filter((f) => f.endsWith('.md'))) {
-  const text = readFileSync(join(src, 'docs', file), 'utf8');
+  const text = accountLinks(readFileSync(join(src, 'docs', file), 'utf8'));
   const [, title = file.replace(/\.md$/, ''), body = text] = text.match(/^#\s+(.+)\n+([\s\S]*)$/) ?? [];
   const linked = body.replace(/\]\(([^)\s]+)\)/g, (all, href) => {
     if (/^(https?:|mailto:|#)/.test(href)) return all;
@@ -52,7 +58,7 @@ for (const file of readdirSync(join(src, 'docs')).filter((f) => f.endsWith('.md'
 
 // SECURITY.md (repo root) is a docs page too, so the policy has one source.
 {
-  const text = readFileSync(join(src, 'SECURITY.md'), 'utf8');
+  const text = accountLinks(readFileSync(join(src, 'SECURITY.md'), 'utf8'));
   const body = text.replace(/^#\s+.+\n+/, '');
   writeFileSync(join(docsOut, 'security.md'),
     `---\ntitle: "Security"\ndescription: "How to report a security problem in Penates, and what is in scope."\neditUrl: ${REPO}SECURITY.md\n---\n\n${body}`);
@@ -69,7 +75,8 @@ cpSync(join(src, 'src-tauri/icons/icon.svg'), join(site, 'public/favicon.svg'));
 }
 rmSync(join(site, 'public/demo'), { recursive: true, force: true });
 mkdirSync(join(site, 'public/demo'), { recursive: true });
-cpSync(join(src, 'design/preview/penates-manager.html'), join(site, 'public/demo/manager.html'));
+writeFileSync(join(site, 'public/demo/manager.html'),
+  accountLinks(readFileSync(join(src, 'design/preview/penates-manager.html'), 'utf8')));
 
 // The catalog as people get it: the live file, or Penates's built-in copy when offline.
 let catalog;
