@@ -43,8 +43,8 @@
 | OS | What is written | Matching rule |
 |---|---|---|
 | Linux | `~/.local/share/applications/penates-<id>.desktop`, then the desktop's app caches are refreshed (once per batch) | file name = window app ID |
-| macOS | `~/Applications/Penates/<Name>.app` containing a copy of the runner so the Dock shows the app's name and icon | bundle id `dev.penates.app.<id>` |
-| Windows | Start Menu shortcut created through PowerShell, `.ico` generated from the icon | AppUserModelID on the running app (the shortcut itself does not carry it yet, see Status) |
+| macOS | `~/Applications/Penates/<Name>.app` containing a copy of the runner so the Dock shows the app's name and icon; registered again with LaunchServices (`lsregister -f`) after each rewrite so Finder and the Dock notice a new icon | bundle id `dev.penates.app.<id>` |
+| Windows | Start Menu shortcut created through PowerShell, `.ico` generated from the icon (named like the PNG) | AppUserModelID on the running app (the shortcut itself does not carry it yet, see Status) |
 
 The manager's own launcher is `penates.desktop` (app ID `penates`); packages ship it, dev runs write it. After Penates is updated or moved, the manager rewrites every app's launcher in the background.
 
@@ -52,7 +52,7 @@ The manager's own launcher is `penates.desktop` (app ID `penates`); packages shi
 | What | Linux | macOS | Windows |
 |---|---|---|---|
 | App configs | `~/.config/penates/apps/<id>.toml` | `~/Library/Application Support/penates/apps/` | `%APPDATA%\penates\apps\` |
-| Icons (our copies) | `~/.config/penates/icons/<id>.png` | `…/penates/icons/` | `%APPDATA%\penates\icons\` |
+| Icons (our copies; named by their content, so a changed icon is a new path that desktop icon caches have not seen) | `~/.config/penates/icons/<id>.<hash>.png` (and `.ico` on Windows) | `…/penates/icons/` | `%APPDATA%\penates\icons\` |
 | Settings | `~/.config/penates/settings.toml` | `…/penates/settings.toml` | `%APPDATA%\penates\settings.toml` |
 | Browsing profiles | `~/.local/share/penates/profiles/<id>/` | WKWebView data stores | `%LOCALAPPDATA%\penates\profiles\<id>\` |
 | Launchers | `~/.local/share/applications/` | `~/Applications/Penates/` | Start Menu `Programs\Penates\` |

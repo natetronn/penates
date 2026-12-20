@@ -113,7 +113,7 @@ pub fn remove(id: &str, purge: bool) -> Result<()> {
         Ok(app) => crate::integration::uninstall(&app),
         Err(_) => crate::integration::uninstall_id(id),
     }
-    for p in [path_for(id), icon_dir().join(format!("{id}.png")), icon_dir().join(format!("{id}.ico"))] {
+    for p in std::iter::once(path_for(id)).chain(crate::icon::files_of(id)) {
         if let Err(e) = std::fs::remove_file(&p) {
             anyhow::ensure!(e.kind() == std::io::ErrorKind::NotFound, "removing {}: {e}", p.display());
         }

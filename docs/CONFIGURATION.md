@@ -8,7 +8,7 @@ Each app is one TOML file, `~/.config/penates/apps/<id>.toml` (other systems: se
 | `id` | from name | file name and profile id: lowercase letters, digits, `-`, `_`; at most 64 |
 | `name` | from site | shown in menus and the window title |
 | `url` | required | the site to open (http/https) |
-| `icon` | found automatically | file name inside `~/.config/penates/icons/` |
+| `icon` | found automatically | file name inside `~/.config/penates/icons/`: `<id>.<hash>.png`, a new name whenever the picture changes |
 | `custom_icon` | `false` | `true` once you chose the icon; `update` never replaces it |
 | `catalog_id`, `catalog_version` | none | preset this app follows and its last applied version |
 | `user_agent` | default | override the browser identity |

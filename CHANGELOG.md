@@ -12,6 +12,10 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Version
   set it, imports remove it, and the one-link-per-second limit still applies.
 
 ### Fixed
+- A changed app icon shows in the application menu and taskbar at once: icons are saved under a new file name
+  whenever the picture changes (desktops such as KDE Plasma, and Windows, cache icons by path), and macOS
+  bundles are registered again so Finder and the Dock notice. Existing icons move to the new names on the
+  next change or update.
 - No white flash before a site paints: app windows, the toolbar and popups start dark gray in dark mode and
   white in light mode (the app's theme, or on Linux the desktop's).
 

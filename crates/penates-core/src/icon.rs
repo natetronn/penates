@@ -152,20 +152,47 @@ pub fn normalize(bytes: &[u8]) -> Result<Vec<u8>> {
     Ok(out)
 }
 
-/// Where an app's icon is stored.
-pub fn path_for(id: &str) -> PathBuf {
-    store::icon_dir().join(format!("{id}.png"))
+/// Where an app's icon with these bytes is stored: `<icons>/<id>.<hash>.png`. A changed icon gets a new
+/// name, because desktops cache icons by path (KDE's menu and panel, Windows' icon cache) and would go on
+/// showing the old picture for a file rewritten in place. Ids cannot contain a dot, so the name never
+/// matches another app's.
+pub fn path_for(id: &str, png: &[u8]) -> PathBuf {
+    let hash = png.iter().fold(0xcbf2_9ce4_8422_2325u64, |h, b| (h ^ *b as u64).wrapping_mul(0x0100_0000_01b3));
+    store::icon_dir().join(format!("{id}.{hash:016x}.png"))
 }
 
-/// Store a normalized PNG as `<icons>/<id>.png`. Returns the path and whether the file changed.
+/// Whether `name` is one of app `id`'s icon files: `<id>.<hash>.png` and the Windows `<id>.<hash>.ico` made
+/// from it, or the fixed `<id>.png` / `<id>.ico` of Penates 0.1.5 and older.
+pub fn is_icon_of(name: &str, id: &str) -> bool {
+    let Some(rest) = name.strip_prefix(id).and_then(|r| r.strip_prefix('.')) else { return false };
+    if rest == "png" || rest == "ico" {
+        return true;
+    }
+    rest.strip_suffix(".png")
+        .or_else(|| rest.strip_suffix(".ico"))
+        .is_some_and(|h| h.len() == 16 && h.bytes().all(|b| matches!(b, b'0'..=b'9' | b'a'..=b'f')))
+}
+
+/// Every icon file of app `id` in the icon folder.
+pub fn files_of(id: &str) -> Vec<PathBuf> {
+    let Ok(rd) = std::fs::read_dir(store::icon_dir()) else { return vec![] };
+    rd.flatten().filter(|e| e.file_name().to_str().is_some_and(|n| is_icon_of(n, id))).map(|e| e.path()).collect()
+}
+
+/// Store a normalized PNG as the app's icon (see `path_for`) and delete its other icon files. Returns the
+/// path and whether the picture changed (an icon moved from an older file name with the same picture has not).
 pub fn save_png(id: &str, png: &[u8]) -> Result<(PathBuf, bool)> {
     store::check_id(id)?;
-    let dst = path_for(id);
-    if std::fs::read(&dst).is_ok_and(|old| old == png) {
-        return Ok((dst, false));
+    let dst = path_for(id, png);
+    let ours = files_of(id);
+    let changed = !ours.iter().filter(|p| p.extension().is_some_and(|e| e == "png")).any(|p| std::fs::read(p).is_ok_and(|old| old == png));
+    if !std::fs::read(&dst).is_ok_and(|old| old == png) {
+        store::write_atomic(&dst, png)?;
     }
-    store::write_atomic(&dst, png)?;
-    Ok((dst, true))
+    for old in ours.into_iter().filter(|p| *p != dst) {
+        let _ = std::fs::remove_file(old);
+    }
+    Ok((dst, changed))
 }
 
 /// Download an icon URL and normalize it (not stored).
@@ -457,5 +484,20 @@ mod tests {
         assert!(px.chunks(4).all(|c| c[0] == c[1] && c[1] == c[2] && c[3] == 255));
         let (col, _, _) = super::rgba_for_tray(&path, false, 16).unwrap();
         assert!(col[0] != col[1]);
+    }
+
+    #[test]
+    fn app_icon_files_are_named_by_content() {
+        let (a, b) = (path_for("gh", b"one"), path_for("gh", b"two"));
+        assert_ne!(a, b);
+        assert_eq!(a, path_for("gh", b"one"));
+        let name = a.file_name().unwrap().to_str().unwrap();
+        assert!(name.starts_with("gh.") && name.ends_with(".png") && is_icon_of(name, "gh"), "{name}");
+        assert!(is_icon_of(&name.replace(".png", ".ico"), "gh"));
+        assert!(is_icon_of("gh.png", "gh") && is_icon_of("gh.ico", "gh"));
+        // Another app's files, even one whose id starts the same way, are never matched.
+        for other in ["gh-2.png", "gh-2.0123456789abcdef.png", "ghx.png", "gh.toml", "gh.0123.png", "gh.0123456789ABCDEF.png", "gh..png"] {
+            assert!(!is_icon_of(other, "gh"), "{other}");
+        }
     }
 }

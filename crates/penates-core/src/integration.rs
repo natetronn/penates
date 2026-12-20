@@ -210,6 +210,15 @@ mod imp {
             icon = if has_icon { "<key>CFBundleIconFile</key><string>icon</string>\n" } else { "" },
         );
         std::fs::write(b.join("Contents/Info.plist"), plist)?;
+        // Finder and the Dock cache a bundle's icon; registering the rewritten bundle again with LaunchServices
+        // tells them it changed. Best effort.
+        let _ = std::process::Command::new("/System/Library/Frameworks/CoreServices.framework/Frameworks/LaunchServices.framework/Support/lsregister")
+            .arg("-f")
+            .arg(&b)
+            .stdin(std::process::Stdio::null())
+            .stdout(std::process::Stdio::null())
+            .stderr(std::process::Stdio::null())
+            .status();
         Ok(b)
     }
 
@@ -251,7 +260,8 @@ mod imp {
         std::fs::create_dir_all(dir())?;
         let mut icon = String::new();
         if let Some(png) = app.icon_path() {
-            let ico = crate::store::icon_dir().join(format!("{}.ico", app.id));
+            // Named after the PNG (`<id>.<hash>.ico`), so a new icon is a new path for Windows' icon cache too.
+            let ico = png.with_extension("ico");
             image::open(&png)?.save_with_format(&ico, image::ImageFormat::Ico)?;
             icon = ico.to_string_lossy().into_owned();
         }
