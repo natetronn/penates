@@ -70,7 +70,11 @@ jobs:
           dir="$(mktemp -d)"
           gh release download "tauri-cli-v$TAURI_CLI_VERSION" -R tauri-apps/tauri \
             -p "cargo-tauri-$host.$ext" -D "$dir"
-          if [ "$ext" = tgz ]; then tar -xzf "$dir"/*.tgz -C "$dir"; else unzip -q "$dir"/*.zip -d "$dir"; fi
+          # Git Bash on the Windows runners has no unzip: PowerShell unpacks the zip there.
+          if [ "$ext" = tgz ]; then tar -xzf "$dir"/*.tgz -C "$dir"
+          elif command -v unzip >/dev/null; then unzip -q "$dir"/*.zip -d "$dir"
+          else pwsh -NoProfile -Command "Expand-Archive -LiteralPath '$(cygpath -w "$dir"/*.zip)' -DestinationPath '$(cygpath -w "$dir")'"
+          fi
           bin="$dir/cargo-tauri"; [ -f "$bin.exe" ] && bin="$bin.exe"
           mkdir -p "$HOME/.cargo/bin" && cp "$bin" "$HOME/.cargo/bin/" && chmod +x "$HOME/.cargo/bin/$(basename "$bin")"
           cargo tauri --version
