@@ -1,10 +1,12 @@
 name: CI
 on:
+  # Skipped when every changed file is the website, docs, Markdown or the design boards and demo: none of them
+  # is built or tested here. A change that also touches code still runs everything.
   push:
     branches: [main]
-    paths-ignore: ['site/**']
+    paths-ignore: &docs ['site/**', 'docs/**', '**.md', 'design/**']
   pull_request:
-    paths-ignore: ['site/**']
+    paths-ignore: *docs
 
 jobs:
   # Builds, tests and lints on each OS, then actually runs the apps there (launcher, launch through it,
