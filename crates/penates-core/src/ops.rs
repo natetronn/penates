@@ -126,6 +126,7 @@ pub fn validate(app: &mut WebApp) -> Result<()> {
     if !crate::settings::THEMES.contains(&app.theme.as_str()) {
         app.theme = "system".into();
     }
+    app.menu_category = crate::menu_category(&app.menu_category).unwrap_or(crate::DEFAULT_MENU_CATEGORY).into();
     if !START_AS.contains(&app.start_as.as_str()) {
         app.start_as = "window".into();
     }
@@ -173,6 +174,8 @@ pub struct NewApp {
     pub toolbar: bool,
     /// Add a launcher to the application menu.
     pub launcher: bool,
+    /// Application-menu category (see `crate::menu_category`); None: the preset's, else Internet.
+    pub menu_category: Option<String>,
     /// Replace an existing app with the same id.
     pub replace: bool,
 }
@@ -196,6 +199,7 @@ impl Default for NewApp {
             devtools: false,
             toolbar: true,
             launcher: true,
+            menu_category: None,
             replace: false,
         }
     }
@@ -240,6 +244,10 @@ fn redirect_host(app: &WebApp, page: &Page) -> Option<String> {
 
 pub fn create(n: NewApp) -> Result<Created> {
     let url = normalize_url(&n.url)?;
+    let menu_category = match &n.menu_category {
+        Some(c) => Some(crate::menu_category(c).with_context(|| format!("'{c}' is not a menu category ({})", menu_category_names()))?),
+        None => None,
+    };
     if let Some(id) = &n.id {
         store::check_id(id)?;
         ensure!(n.replace || !store::exists(id), "'{id}' already exists (use --force or another --id)");
@@ -273,7 +281,9 @@ pub fn create(n: NewApp) -> Result<Created> {
         app.internal_hosts.push(h);
     }
     validate(&mut app)?;
-    let (preset, preset_icon) = link_preset(&mut app).unzip();
+    let linked = link_preset(&mut app);
+    app.menu_category = menu_category.or(linked.as_ref().and_then(|l| l.menu_category)).unwrap_or(crate::DEFAULT_MENU_CATEGORY).into();
+    let (preset, preset_icon) = linked.map(|l| (l.version, l.icon_url)).unzip();
 
     // The icon is written only after validation, so a rejected app leaves nothing behind. Like an
     // update, the preset's icon address comes first: it is there for sites whose own icon is poor or
@@ -307,20 +317,34 @@ pub fn create(n: NewApp) -> Result<Created> {
     Ok(Created { app, preset, launcher, warnings })
 }
 
-/// Link a new app to the catalog preset for its site, if there is one, returning the preset's version and
-/// icon address. A user agent or CSS the user chose already wins over the preset's. Best effort: no
+/// The names `--menu-category` accepts, for messages: "Internet, Multimedia, ...".
+pub fn menu_category_names() -> String {
+    crate::MENU_CATEGORIES.iter().map(|(_, label, _)| *label).collect::<Vec<_>>().join(", ")
+}
+
+/// Link a new app to the catalog preset for its site, if there is one, returning the preset's version, icon
+/// address and suggested menu category. A user agent or CSS the user chose already wins over the preset's. Best effort: no
 /// catalog means no preset.
-pub fn link_preset(app: &mut WebApp) -> Option<(String, Option<String>)> {
+pub fn link_preset(app: &mut WebApp) -> Option<LinkedPreset> {
     let (catalog, _) = updates::load_catalog().ok()?;
     let (ua, css) = (app.user_agent.clone(), app.inject_css.clone());
-    let (v, icon_url) = updates::apply_preset(app, &catalog)?;
+    let (version, icon_url) = updates::apply_preset(app, &catalog)?;
     if ua.is_some() {
         app.user_agent = ua;
     }
     if css.is_some() {
         app.inject_css = css;
     }
-    Some((v, icon_url))
+    let listing = catalog.catalog.iter().find(|e| app.catalog_id.as_ref() == Some(&e.id)).and_then(|e| e.category.as_deref());
+    Some(LinkedPreset { version, icon_url, menu_category: listing.map(crate::menu_category_for_listing) })
+}
+
+/// What `link_preset` linked: the preset version, its icon address, and the menu category its App Catalog
+/// listing suggests.
+pub struct LinkedPreset {
+    pub version: String,
+    pub icon_url: Option<String>,
+    pub menu_category: Option<&'static str>,
 }
 
 // ---------------------------------------------------------------- edit
@@ -494,6 +518,12 @@ mod tests {
         a.external_schemes = vec!["file".into()];
         assert!(validate(&mut a).is_err());
         a.external_schemes.clear();
+        a.menu_category = "multimedia".into();
+        validate(&mut a).unwrap();
+        assert_eq!(a.menu_category, "AudioVideo");
+        a.menu_category = "Network;\nExec=evil".into();
+        validate(&mut a).unwrap();
+        assert_eq!(a.menu_category, "Network");
         a.url = "javascript:alert(1)".into();
         assert!(validate(&mut a).is_err());
     }

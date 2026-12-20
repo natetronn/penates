@@ -9,7 +9,7 @@ function mkIcon(letter, color) {
   x.fillStyle = color; x.beginPath(); x.roundRect(8, 8, 112, 112, 26); x.fill(); x.fillStyle = '#fff'; x.font = '600 64px system-ui,sans-serif';
   x.textAlign = 'center'; x.textBaseline = 'middle'; x.fillText(letter, 64, 68); return c.toDataURL('image/png');
 }
-const DEF = { width: 1200, height: 800, zoom: 1, user_agent: null, inject_css: null, inject_js: null, internal_hosts: [], external_schemes: [], single_instance: true,
+const DEF = { width: 1200, height: 800, zoom: 1, user_agent: null, inject_css: null, inject_js: null, internal_hosts: [], external_schemes: [], menu_category: 'Network', single_instance: true,
   start_maximized: true, start_fullscreen: false, start_as: 'window', resizable: true, always_on_top: false, decorations: true, toolbar: true, toolbar_color: 'default', external_links_in_browser: true, devtools: false,
   allow_notifications: true, allow_camera_microphone: false, tray: false, tray_grayscale: false, close_to_tray: false, theme: 'system', custom_icon: false,
   catalog_id: null, catalog_version: null, launcher: true };
@@ -17,7 +17,7 @@ const icons = {};
 const db = [['discord', 'Discord', 'https://discord.com/app', null], ['github', 'GitHub', 'https://github.com/', '1.0.0'], ['notion', 'Notion', 'https://www.notion.so/', null],
   ['proton-mail', 'Proton Mail', 'https://mail.proton.me/', null], ['youtube-music', 'YouTube Music', 'https://music.youtube.com/', null]]
   .map(([id, name, url, cv], i) => { icons[id] = mkIcon(name[0], COLORS[i]); return { ...DEF, id, name, url, icon: 'mock:' + id, catalog_version: cv, catalog_id: cv ? id : null }; });
-const CAT = Object.fromEntries(CATALOG.catalog.map((e) => [e.id, { v: e.version, hosts: e.internal_hosts || [], ua: e.user_agent, css: e.inject_css, notes: e.notes, name: e.name, url: e.url }]));
+const CAT = Object.fromEntries(CATALOG.catalog.map((e) => [e.id, { v: e.version, cat: e.category, hosts: e.internal_hosts || [], ua: e.user_agent, css: e.inject_css, notes: e.notes, name: e.name, url: e.url }]));
 let mockAppearance = window.__PENATES_APPEARANCE;
 let settings = { penates_catalog: true, catalogs: [], check_on_start: true };
 // The demo reads no catalogs of your own: one you add counts as read, with a few sample apps.
@@ -43,6 +43,8 @@ function applyPreset(a) {
   if (e.ua) a.user_agent = e.ua; if (e.css) a.inject_css = e.css;
   a.catalog_id = cid; a.catalog_version = e.v; return e.v;
 }
+/** The menu category for a catalog listing category (menu_category_for_listing in lib.rs). */
+const menuFor = (c) => ({ media: 'AudioVideo', music: 'AudioVideo', video: 'AudioVideo', design: 'Graphics', 'developer tools': 'Development', productivity: 'Office', games: 'Game', education: 'Education' })[(c || '').trim().toLowerCase()] || 'Network';
 const nameFor = (url) => { const h = bare(new URL(url).hostname); const known = Object.values(CAT).find((e) => bare(new URL(e.url).hostname) === h); if (known) return known.name; const p = h.split('.'); const b = p.length > 1 ? p[p.length - 2] : p[0]; return b[0].toUpperCase() + b.slice(1); };
 const sample = [['linear', 'Linear', 'https://linear.app/', false], ['cloudflare', 'Cloudflare', 'https://dash.cloudflare.com/', true], ['github', 'GitHub', 'https://github.com/', false]];
 const H = {
@@ -85,7 +87,7 @@ const H = {
     const a = { ...DEF, id, name, url, icon: 'mock:' + id, toolbar: toolbar !== false };
     if (iconBytes && iconBytes.length) { icons[id] = await new Promise((r) => { const fr = new FileReader(); fr.onload = () => r(fr.result); fr.readAsDataURL(new Blob([new Uint8Array(iconBytes)])); }); a.custom_icon = true; }
     else if (iconUrl) { icons[id] = mkIcon('↗', '#0f8b9d'); a.custom_icon = true; }
-    const preset = applyPreset(a); db.push(a); if (openAfter) say('Launching ' + name + ' (preview only)…');
+    const preset = applyPreset(a); if (a.catalog_id) a.menu_category = menuFor(CAT[a.catalog_id].cat); db.push(a); if (openAfter) say('Launching ' + name + ' (preview only)…');
     return { app: clone(a), preset, launcher: '~/.local/share/applications/penates-' + id + '.desktop', warnings: [] };
   },
   save_app({ app }) {

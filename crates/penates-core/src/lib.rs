@@ -78,6 +78,10 @@ pub struct WebApp {
     pub close_to_tray: bool,
     /// Keep a launcher in the application menu (off for apps created with `--no-install`).
     pub launcher: bool,
+    /// Where the launcher sits in the application menu: a freedesktop main category from
+    /// `MENU_CATEGORIES` ("Network" is shown as Internet, "AudioVideo" as Multimedia). Linux menus use it,
+    /// macOS bundles get the matching application category, and Windows has no menu categories.
+    pub menu_category: String,
 }
 
 impl Default for WebApp {
@@ -116,6 +120,7 @@ impl Default for WebApp {
             tray_grayscale: false,
             close_to_tray: false,
             launcher: true,
+            menu_category: DEFAULT_MENU_CATEGORY.into(),
         }
     }
 }
@@ -155,6 +160,53 @@ impl WebApp {
     pub fn opens_externally(&self, target: &url::Url) -> bool {
         let scheme = target.scheme();
         BUILTIN_EXTERNAL_SCHEMES.contains(&scheme) || self.external_schemes.iter().any(|s| normalize_scheme(s).is_ok_and(|s| s == scheme))
+    }
+}
+
+/// The application-menu categories an app can be in: the freedesktop main category, the name menus show
+/// for it, and the macOS application category it maps to (none for Internet, which macOS lacks).
+pub const MENU_CATEGORIES: [(&str, &str, Option<&str>); 11] = [
+    ("Network", "Internet", None),
+    ("AudioVideo", "Multimedia", Some("public.app-category.entertainment")),
+    ("Office", "Office", Some("public.app-category.productivity")),
+    ("Game", "Games", Some("public.app-category.games")),
+    ("Graphics", "Graphics", Some("public.app-category.graphics-design")),
+    ("Development", "Development", Some("public.app-category.developer-tools")),
+    ("Education", "Education", Some("public.app-category.education")),
+    ("Science", "Science", Some("public.app-category.education")),
+    ("Utility", "Utilities", Some("public.app-category.utilities")),
+    ("Settings", "Settings", Some("public.app-category.utilities")),
+    ("System", "System", Some("public.app-category.utilities")),
+];
+
+/// Apps are in Internet unless you choose otherwise.
+pub const DEFAULT_MENU_CATEGORY: &str = "Network";
+
+/// A menu category as stored (`AudioVideo`), from its freedesktop name or the name menus show
+/// (`multimedia`, `Internet`, `games`), ignoring case. None for anything else.
+pub fn menu_category(input: &str) -> Option<&'static str> {
+    let s = input.trim();
+    MENU_CATEGORIES
+        .iter()
+        .find(|(name, label, _)| name.eq_ignore_ascii_case(s) || label.eq_ignore_ascii_case(s))
+        .map(|(name, _, _)| *name)
+}
+
+/// The macOS application category (`LSApplicationCategoryType`) for a stored menu category.
+pub fn mac_app_category(category: &str) -> Option<&'static str> {
+    MENU_CATEGORIES.iter().find(|(name, _, _)| *name == category).and_then(|(_, _, mac)| *mac)
+}
+
+/// The menu category for an App Catalog listing category, for apps made from a preset.
+pub fn menu_category_for_listing(listing: &str) -> &'static str {
+    match listing.trim().to_ascii_lowercase().as_str() {
+        "media" | "music" | "video" => "AudioVideo",
+        "design" => "Graphics",
+        "developer tools" => "Development",
+        "productivity" => "Office",
+        "games" => "Game",
+        "education" => "Education",
+        _ => DEFAULT_MENU_CATEGORY,
     }
 }
 
@@ -338,6 +390,25 @@ mod tests {
         for bad in ["", "2app", "my app", "a/b", "file", "FILE:", "javascript", "data", "blob", "about", "smb", "https", "mailto"] {
             assert!(normalize_scheme(bad).is_err(), "{bad}");
         }
+    }
+
+    #[test]
+    fn menu_categories() {
+        assert_eq!(menu_category("multimedia"), Some("AudioVideo"));
+        assert_eq!(menu_category(" audiovideo "), Some("AudioVideo"));
+        assert_eq!(menu_category("Internet"), Some("Network"));
+        assert_eq!(menu_category("games"), Some("Game"));
+        assert_eq!(menu_category("Network;\nExec=evil"), None);
+        assert_eq!(menu_category(""), None);
+        assert_eq!(mac_app_category("Game"), Some("public.app-category.games"));
+        assert_eq!(mac_app_category("Network"), None);
+        assert_eq!(menu_category_for_listing("Media"), "AudioVideo");
+        assert_eq!(menu_category_for_listing("Developer Tools"), "Development");
+        assert_eq!(menu_category_for_listing("Email"), "Network");
+        for (name, _, _) in MENU_CATEGORIES {
+            assert_eq!(menu_category(name), Some(name));
+        }
+        assert_eq!(WebApp::default().menu_category, "Network");
     }
 
     #[test]

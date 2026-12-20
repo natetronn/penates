@@ -304,7 +304,8 @@ function renderImport(root) {
 
 // ---- edit ----
 const FIELDS = {
-  General: [["name", "Name", "text"], ["url", "URL", "text"], ["id", "Id", "readonly", { help: "Fixed when the app is made. Used for its files and by penates commands, e.g. penates run " }]],
+  General: [["name", "Name", "text"], ["url", "URL", "text"], ["id", "Id", "readonly", { help: "Fixed when the app is made. Used for its files and by penates commands, e.g. penates run " }],
+    ["menu_category", "Menu category", "select", { options: [["Network", "Internet"], ["AudioVideo", "Multimedia"], ["Office", "Office"], ["Game", "Games"], ["Graphics", "Graphics"], ["Development", "Development"], ["Education", "Education"], ["Science", "Science"], ["Utility", "Utilities"], ["Settings", "Settings"], ["System", "System"]], help: "Where the app sits in the application menu on Linux. On macOS, its category in Finder; Windows' Start menu has none." }]],
   Window: [["width", "Width (px)", "number"], ["height", "Height (px)", "number"], ["zoom", "Zoom", "number", { step: 0.05 }],
     ["theme", "Window theme", "select", { options: [["system", "Follow system"], ["light", "Light"], ["dark", "Dark"]], help: "Windows and macOS. On Linux, sites follow your desktop's light/dark setting." }],
     ["start_as", "When it starts", "select", { options: [["window", "Open the window"], ["minimized", "Minimized"], ["tray", "Only in the tray"]], help: "\"Only in the tray\" needs the tray icon (under Behavior); without it the app starts minimized. Launching it again shows the window." }],

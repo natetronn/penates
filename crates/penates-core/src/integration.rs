@@ -92,12 +92,14 @@ mod imp {
         std::fs::create_dir_all(dir())?;
         let icon = app.icon_path().map(|p| p.to_string_lossy().into_owned()).unwrap_or_else(|| "applications-internet".into());
         let content = format!(
-            "[Desktop Entry]\nType=Application\nVersion=1.0\nName={name}\nComment=Web app: {url}\nExec={exec} --run {id}\nIcon={icon}\nTerminal=false\nCategories=Network;\nStartupWMClass={class}\nStartupNotify=true\nX-Penates-Id={id}\n",
+            "[Desktop Entry]\nType=Application\nVersion=1.0\nName={name}\nComment=Web app: {url}\nExec={exec} --run {id}\nIcon={icon}\nTerminal=false\nCategories={category};\nStartupWMClass={class}\nStartupNotify=true\nX-Penates-Id={id}\n",
             name = app.name.replace('\n', " "),
             url = app.url,
             exec = exec(bin),
             id = app.id,
             class = wm_class(&app.id),
+            // Only a known category is written, whatever a config edited by hand says.
+            category = crate::menu_category(&app.menu_category).unwrap_or(crate::DEFAULT_MENU_CATEGORY),
         );
         let p = file(&app.id);
         crate::store::write_atomic(&p, content.as_bytes())?;
@@ -203,11 +205,15 @@ mod imp {
 <key>CFBundleVersion</key><string>1</string>
 <key>NSCameraUsageDescription</key><string>The website in this app wants to use your camera.</string>
 <key>NSMicrophoneUsageDescription</key><string>The website in this app wants to use your microphone.</string>
-{icon}</dict></plist>
+{icon}{category}</dict></plist>
 "#,
             n = xml(&app.name),
             id = app.id,
             icon = if has_icon { "<key>CFBundleIconFile</key><string>icon</string>\n" } else { "" },
+            // Finder's application category, from the menu category (none for Internet).
+            category = crate::mac_app_category(crate::menu_category(&app.menu_category).unwrap_or(crate::DEFAULT_MENU_CATEGORY))
+                .map(|c| format!("<key>LSApplicationCategoryType</key><string>{c}</string>\n"))
+                .unwrap_or_default(),
         );
         std::fs::write(b.join("Contents/Info.plist"), plist)?;
         // Finder and the Dock cache a bundle's icon; registering the rewritten bundle again with LaunchServices

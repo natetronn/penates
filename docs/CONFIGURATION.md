@@ -35,6 +35,7 @@ Each app is one TOML file, `~/.config/penates/apps/<id>.toml` (other systems: se
 | `tray_grayscale` | `false` | draw the tray icon in black and white |
 | `close_to_tray` | `false` | closing the window hides it; quit from the tray menu |
 | `launcher` | `true` | keep a launcher in the application menu (`false` for apps made with `--no-install`) |
+| `menu_category` | `"Network"` | where the launcher sits in the application menu (Linux): `Network` (shown as Internet), `AudioVideo` (Multimedia), `Office`, `Game`, `Graphics`, `Development`, `Education`, `Science`, `Utility`, `Settings` or `System`. On macOS the bundle gets the matching Finder category (`LSApplicationCategoryType`; none for Internet); Windows' Start menu has no categories. Apps made from the App Catalog start with the category its listing suggests (Media → Multimedia, Design → Graphics, Developer Tools → Development, Productivity → Office); any other value is saved as `Network` |
 
 ### Site Permissions by Platform
 - **Linux (WebKitGTK):** enforced by Penates. Notification and camera/microphone requests are answered from these two settings; screen capture, location and everything else are denied. Camera/microphone also switches on WebKit's media-stream and WebRTC support, which are off by default. As in browsers, a site can only ask for notification permission after a click.

@@ -24,7 +24,7 @@ What has actually been run, and where. Last updated 2026-11-17, version 0.1.5.
 ## Verified on Linux by Hand
 | Area | How it was checked |
 |---|---|
-| CLI | create (name and icon from real sites, offline, non-Latin names), list (with a broken config), check, update, clear (refuses while running), icon from file and URL, `icons`, import with camera/devtools switched off and extra link schemes removed, `--external-scheme` cleaned (`Example-App://` → `example-app`) and refused for `file`, remove of a broken config |
+| CLI | create (name and icon from real sites, offline, non-Latin names), list (with a broken config), check, update, clear (refuses while running), icon from file and URL, `icons`, import with camera/devtools switched off and extra link schemes removed, `--external-scheme` cleaned (`Example-App://` → `example-app`) and refused for `file`, `--menu-category` (Multimedia → `Categories=AudioVideo;`, Internet by default, YouTube Music from the App Catalog → Multimedia, an unknown name refused, a hand-edited value with a line break written as `Network`, the launcher passing `desktop-file-validate`, `install` rewriting it after a change), remove of a broken config |
 | Manager window | the release build launched and captured for Apps, Updates, Edit and Settings with the content security policy on; the Catalog tab lists the live catalog; with no apps and no published release, Updates reads "No apps yet" and "up to date" |
 | Icons | PWA manifest preferred (monochrome icons skipped, maskable ones after ordinary ones, one-tone icons only as a last resort: checked on all 22 catalog sites, only YouTube's changed); the App Catalog's cached icon is fetched again when the entry's icon address changes (a cache seeded with Gmail's old icon got the new one, and the old file was removed); local file deleted after import still works; config copied to another path still resolves |
 | App window | launches, the site loads, title-bar icon is the site icon, registered under the launcher's name, shown in the taskbar |
@@ -59,6 +59,7 @@ What has actually been run, and where. Last updated 2026-11-17, version 0.1.5.
 - The mouse's back and forward side buttons with a real mouse.
 
 ## Not Verified
+- The menu category in a real desktop's menu (KDE, GNOME), and the macOS bundle's Finder category (`LSApplicationCategoryType`), which is built in CI but not yet looked at on a Mac.
 - Site permissions on Windows and macOS (not enforced there yet).
 - **Windows and macOS by hand.** Tray, popups, downloads and site permissions there are untested.
 - Per-app window theme on Windows and macOS.

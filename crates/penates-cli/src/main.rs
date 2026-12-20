@@ -40,6 +40,10 @@ enum Cmd {
         /// Extra link scheme handed to the system, e.g. zoommtg (repeatable; http, https, mailto and tel always are)
         #[arg(long = "external-scheme")]
         external_schemes: Vec<String>,
+        /// Application-menu category: Internet, Multimedia, Office, Games, Graphics, Development, Education,
+        /// Science, Utilities, Settings or System (default: the App Catalog's suggestion, else Internet)
+        #[arg(long)]
+        menu_category: Option<String>,
         /// File of CSS to inject
         #[arg(long)]
         inject_css: Option<PathBuf>,
@@ -242,7 +246,7 @@ fn spawn_desktop(args: &[&str]) -> Result<()> {
 #[allow(clippy::too_many_arguments)]
 fn cmd_create(
     url: String, name: Option<String>, id: Option<String>, icon: Option<String>, user_agent: Option<String>,
-    width: f64, height: f64, zoom: f64, internal_hosts: Vec<String>, external_schemes: Vec<String>,
+    width: f64, height: f64, zoom: f64, internal_hosts: Vec<String>, external_schemes: Vec<String>, menu_category: Option<String>,
     inject_css: Option<PathBuf>, inject_js: Option<PathBuf>, devtools: bool, no_toolbar: bool, no_install: bool, force: bool,
 ) -> Result<()> {
     let c = ops::create(ops::NewApp {
@@ -261,6 +265,7 @@ fn cmd_create(
         devtools,
         toolbar: !no_toolbar,
         launcher: !no_install,
+        menu_category,
         replace: force,
     })?;
     println!("created '{}' ({})", c.app.name, c.app.id);
@@ -574,9 +579,9 @@ fn main() -> Result<()> {
 fn run(cmd: Cmd) -> Result<()> {
     match cmd {
         Cmd::Create {
-            url, name, id, icon, user_agent, width, height, zoom, internal_hosts, external_schemes, inject_css, inject_js, devtools,
+            url, name, id, icon, user_agent, width, height, zoom, internal_hosts, external_schemes, menu_category, inject_css, inject_js, devtools,
             no_toolbar, no_install, force,
-        } => cmd_create(url, name, id, icon, user_agent, width, height, zoom, internal_hosts, external_schemes, inject_css, inject_js, devtools, no_toolbar, no_install, force),
+        } => cmd_create(url, name, id, icon, user_agent, width, height, zoom, internal_hosts, external_schemes, menu_category, inject_css, inject_js, devtools, no_toolbar, no_install, force),
         Cmd::List { json } => cmd_list(json),
         Cmd::Show { id } => {
             store::load(&id)?;

@@ -25,7 +25,7 @@ The `penates` command makes and manages apps from a terminal: `penates <command>
 | `remove <id> [--purge]` | Remove the app (also one whose config does not load). `--purge` also deletes its cookies and data, and is refused while the app runs. |
 
 ## `create` Options
-`-n/--name`, `--id` (lowercase letters, digits, `-`, `_`), `-i/--icon <file-or-url>`, `--user-agent`, `--width`, `--height`, `--zoom`, `--internal-host <host>` (repeatable), `--external-scheme <name>` (repeatable: an extra link scheme such as `zoommtg` handed to the system), `--inject-css <file>`, `--inject-js <file>`, `--devtools`, `--no-toolbar` (no toolbar above the site), `--no-install` (no menu launcher; the app also won't add one when run), `--force` (replace an existing app with the same id).
+`-n/--name`, `--id` (lowercase letters, digits, `-`, `_`), `-i/--icon <file-or-url>`, `--user-agent`, `--width`, `--height`, `--zoom`, `--internal-host <host>` (repeatable), `--external-scheme <name>` (repeatable: an extra link scheme such as `zoommtg` handed to the system), `--menu-category <name>` (Internet, Multimedia, Office, Games, Graphics, Development, Education, Science, Utilities, Settings or System; default: the App Catalog's suggestion, else Internet), `--inject-css <file>`, `--inject-js <file>`, `--devtools`, `--no-toolbar` (no toolbar above the site), `--no-install` (no menu launcher; the app also won't add one when run), `--force` (replace an existing app with the same id).
 
 Without `--id`, the id comes from the name (or, for names in other alphabets, from the address) and gets `-2`, `-3`... if it is taken.
 

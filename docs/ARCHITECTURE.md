@@ -42,8 +42,8 @@
 ## Launcher Identity
 | OS | What is written | Matching rule |
 |---|---|---|
-| Linux | `~/.local/share/applications/penates-<id>.desktop`, then the desktop's app caches are refreshed (once per batch) | file name = window app ID |
-| macOS | `~/Applications/Penates/<Name>.app` containing a copy of the runner so the Dock shows the app's name and icon; registered again with LaunchServices (`lsregister -f`) after each rewrite so Finder and the Dock notice a new icon | bundle id `dev.penates.app.<id>` |
+| Linux | `~/.local/share/applications/penates-<id>.desktop` with `Categories=<menu_category>;` (only a known category is written), then the desktop's app caches are refreshed (once per batch) | file name = window app ID |
+| macOS | `~/Applications/Penates/<Name>.app` containing a copy of the runner so the Dock shows the app's name and icon; `LSApplicationCategoryType` from `menu_category`; registered again with LaunchServices (`lsregister -f`) after each rewrite so Finder and the Dock notice a new icon | bundle id `dev.penates.app.<id>` |
 | Windows | Start Menu shortcut created through PowerShell, `.ico` generated from the icon (named like the PNG) | AppUserModelID on the running app (the shortcut itself does not carry it yet, see Status) |
 
 The manager's own launcher is `penates.desktop` (app ID `penates`); packages ship it, dev runs write it. After Penates is updated or moved, the manager rewrites every app's launcher in the background.
