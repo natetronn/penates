@@ -5,6 +5,11 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Version
 
 ## [Unreleased]
 
+### Added
+- A Nix flake package, built from source: `nix run github:natetronn/penates`, or add the flake's package to a
+  NixOS configuration. App launchers name `penates-desktop`, not a store path, so they survive updates, and the
+  manager points Nix installs to their package manager when an update is out.
+
 ## [0.1.6] - 2026-12-20
 Extra link schemes and a menu category per app, no white flash before a site paints, and changed icons that show at once.
 

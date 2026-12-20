@@ -239,7 +239,7 @@ pub struct SelfUpdate {
     /// The installed package type can update itself (AppImage, .deb, .rpm, NSIS/MSI, .app).
     /// Arch packages, tarballs and dev builds get a download link instead.
     can_install: bool,
-    /// Installed by a package manager (e.g. the AUR package): update it there, not in-app.
+    /// Installed by a package manager (e.g. the AUR package, or Nix): update it there, not in-app.
     package_manager: bool,
     releases_page: String,
 }
@@ -263,7 +263,9 @@ pub async fn check_self_update(app: tauri::AppHandle) -> CmdResult<Option<SelfUp
         notes: u.body.clone().unwrap_or_default(),
         can_install: bundled,
         package_manager: !bundled
-            && std::env::current_exe().map(|p| p.starts_with("/usr/") && !p.starts_with("/usr/local/")).unwrap_or(false),
+            && std::env::current_exe()
+                .map(|p| (p.starts_with("/usr/") && !p.starts_with("/usr/local/")) || p.starts_with("/nix/store/"))
+                .unwrap_or(false),
         releases_page: updates::RELEASES_PAGE.into(),
     }))
 }

@@ -49,6 +49,9 @@ git clone https://aur.archlinux.org/penates-bin.git && cd penates-bin
 makepkg -si
 ```
 
+**Nix and NixOS:** `nix run github:natetronn/penates` runs it; to keep it, add the flake's package
+(`packages.<system>.default`) to your configuration, and update with `nix flake update`.
+
 Each release also has an Arch package for `sudo pacman -U` (no automatic updates), and for other distributions an
 AppImage, `.deb` and `.rpm` that update themselves. Windows and macOS (14 or later) installers are on the
 [releases page](https://github.com/natetronn/penates/releases/latest).
