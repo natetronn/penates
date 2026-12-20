@@ -15,7 +15,7 @@
 A tag with a suffix (v0.2.0-rc.1) is refused unless --prerelease is given; it is then published as a
 pre-release (never "latest", so installed copies do not update to it) and the AUR files are left alone.
 """
-import datetime, hashlib, json, pathlib, re, shutil, subprocess, sys
+import datetime, hashlib, json, os, pathlib, re, shutil, subprocess, sys
 
 REPO = "natetronn/penates"
 ROOT = pathlib.Path(__file__).resolve().parent.parent
@@ -24,6 +24,18 @@ ROOT = pathlib.Path(__file__).resolve().parent.parent
 def gh(*args, capture=True):
     return subprocess.run(["gh", *args], check=True, text=True, capture_output=capture).stdout
 
+
+
+def makepkg():
+    """Arch's makepkg, or without it (NixOS, other distributions) the one from nixpkgs, with its own config and
+    pacman's other tools on PATH (makepkg calls them)."""
+    if shutil.which("makepkg") or not shutil.which("nix"):
+        return ["makepkg"]
+    pacman = subprocess.run(["nix", "build", "--no-link", "--print-out-paths", "nixpkgs#pacman"],
+                            check=True, text=True, capture_output=True).stdout.strip()
+    os.environ["MAKEPKG_CONF"] = f"{pacman}/etc/makepkg.conf"
+    os.environ["PATH"] = f"{pacman}/bin{os.pathsep}{os.environ['PATH']}"
+    return ["makepkg"]
 
 def update_aur(name, ver, sha, work, dry):
     """Set pkgver, pkgrel and the checksum in packaging/aur/<name>, and regenerate its .SRCINFO.
@@ -38,7 +50,7 @@ def update_aur(name, ver, sha, work, dry):
     pkg = re.sub(r"^pkgrel=.*$", "pkgrel=1", pkg, flags=re.M)
     pkg = re.sub(r"^sha256sums=.*$", f"sha256sums=('{sha}')", pkg, flags=re.M)
     (aur / "PKGBUILD").write_text(pkg)
-    srcinfo = subprocess.run(["makepkg", "--printsrcinfo"], cwd=aur, check=True, text=True, capture_output=True).stdout
+    srcinfo = subprocess.run([*makepkg(), "--printsrcinfo"], cwd=aur, check=True, text=True, capture_output=True).stdout
     (aur / ".SRCINFO").write_text(srcinfo)
     print(f"updated {aur}/PKGBUILD and .SRCINFO")
 

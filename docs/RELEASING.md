@@ -10,6 +10,8 @@ until you publish them.
 - `gh` is signed in with access to the repo.
 - For the AUR: an AUR account with your SSH key, and `~/.ssh/config` using that key for `aur.archlinux.org`.
   Both packages (`penates-bin`, `penates`) exist since 0.1.1.
+- `makepkg` (it writes and checks the AUR packages' `.SRCINFO`): Arch has it; elsewhere, such as on NixOS,
+  `publish-release.py` and `push-aur.sh` take it from nixpkgs (`nix build nixpkgs#pacman`) by themselves.
 
 ## Steps
 1. Bump `version` in the root `Cargo.toml` (workspace) and `pkgver` in `packaging/arch/PKGBUILD`, then run

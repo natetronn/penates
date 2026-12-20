@@ -12,6 +12,12 @@ root="$(pwd)"
 remote="${AUR_REMOTE:-ssh://aur@aur.archlinux.org}"
 names=("$@")
 [[ ${#names[@]} -gt 0 ]] || names=(penates-bin penates)
+# makepkg checks .SRCINFO. Without Arch's own (NixOS, other distributions), Nix supplies it, with its config.
+# (makepkg calls pacman's other tools, so they go on PATH too.)
+if ! command -v makepkg >/dev/null && command -v nix >/dev/null; then
+  pacman="$(nix build --no-link --print-out-paths nixpkgs#pacman)"
+  export MAKEPKG_CONF="$pacman/etc/makepkg.conf" PATH="$pacman/bin:$PATH"
+fi
 work="$(mktemp -d)"
 trap 'rm -rf "$work"' EXIT
 for name in "${names[@]}"; do
