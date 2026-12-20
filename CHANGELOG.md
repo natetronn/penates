@@ -29,7 +29,8 @@ Extra link schemes and a menu category per app, no white flash before a site pai
 
 ### Changed
 - GitHub links and repo names use the account's lowercase name, `natetronn` (the old spelling still works).
-- The `cookie` library is updated to 0.18.3, which fixes a security advisory about its private cookies.
+- Libraries updated for security advisories: `cookie` 0.18.3 (private cookies), `serde_json` 1.0.157 (a crash on
+  deeply nested JSON, such as a broken catalog or import file) and `url` 2.5.9 (a crash on nested `blob:` links).
 
 ## [0.1.5] - 2026-11-19
 Ctrl+Shift+T hides the toolbar and shows it again, a checksum file with every release, and App Catalog icons that change at once.

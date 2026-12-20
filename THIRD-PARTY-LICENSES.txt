@@ -44,7 +44,7 @@ filetime 0.2.29: Copyright (c) 2014 Alex Crichton
 find-msvc-tools 0.1.15: Copyright (c) 2014 Alex Crichton
 flate2 1.1.11: Copyright (c) 2014-2026 Alex Crichton
 fnv 1.0.7: Copyright (c) 2017 Contributors
-form_urlencoded 1.2.2: Copyright (c) 2013-2016 The rust-url developers
+form_urlencoded 1.2.3: Copyright (c) 2013-2016 The rust-url developers
 futf 0.1.5: Copyright (c) 2015 Keegan McAllister
 futures-channel 0.3.34: Copyright (c) 2016 Alex Crichton / Copyright (c) 2017 The Tokio Authors
 futures-core 0.3.34: Copyright (c) 2016 Alex Crichton / Copyright (c) 2017 The Tokio Authors
@@ -129,7 +129,7 @@ serde-untagged 0.1.9
 serde_core 1.0.229
 serde_derive 1.0.229
 serde_derive_internals 0.29.1
-serde_json 1.0.154
+serde_json 1.0.157
 serde_repr 0.1.21
 serde_with 3.24.0: Copyright (c) 2015
 serde_with_macros 3.24.0: Copyright (c) 2015
@@ -174,7 +174,7 @@ typeid 1.0.3
 unicode-ident 1.0.27
 unicode-segmentation 1.13.3: Copyright (c) 2015 The Rust Project Developers
 unicode-width 0.2.3: Copyright (c) 2015 The Rust Project Developers
-url 2.5.8: Copyright (c) 2013-2025 The rust-url developers
+url 2.5.9: Copyright (c) 2013-2025 The rust-url developers
 utf-8 0.7.6
 utf8_iter 1.1.0: Copyright Mozilla Foundation
 utf8parse 0.2.2: Copyright (c) 2016 Joe Wilm
@@ -256,7 +256,7 @@ filetime 0.2.29: copyright notice that is included in or attached to the work / 
 find-msvc-tools 0.1.15: copyright notice that is included in or attached to the work / copyright license to reproduce, prepare Derivative Works of, / (c) You must retain, in the Source form of any Derivative Works / Copyright [yyyy] [name of copyright owner]
 flate2 1.1.11: copyright notice that is included in or attached to the work / copyright license to reproduce, prepare Derivative Works of, / (c) You must retain, in the Source form of any Derivative Works / Copyright [yyyy] [name of copyright owner]
 fnv 1.0.7: copyright notice that is included in or attached to the work / copyright license to reproduce, prepare Derivative Works of, / (c) You must retain, in the Source form of any Derivative Works / Copyright [yyyy] [name of copyright owner]
-form_urlencoded 1.2.2: copyright notice that is included in or attached to the work / copyright license to reproduce, prepare Derivative Works of, / (c) You must retain, in the Source form of any Derivative Works / Copyright [yyyy] [name of copyright owner]
+form_urlencoded 1.2.3: copyright notice that is included in or attached to the work / copyright license to reproduce, prepare Derivative Works of, / (c) You must retain, in the Source form of any Derivative Works / Copyright [yyyy] [name of copyright owner]
 futf 0.1.5: copyright notice that is included in or attached to the work / copyright license to reproduce, prepare Derivative Works of, / (c) You must retain, in the Source form of any Derivative Works / Copyright [yyyy] [name of copyright owner]
 futures-channel 0.3.34: copyright notice that is included in or attached to the work / copyright license to reproduce, prepare Derivative Works of, / (c) You must retain, in the Source form of any Derivative Works / Copyright (c) 2016 Alex Crichton / Copyright (c) 2017 The Tokio Authors
 futures-core 0.3.34: copyright notice that is included in or attached to the work / copyright license to reproduce, prepare Derivative Works of, / (c) You must retain, in the Source form of any Derivative Works / Copyright (c) 2016 Alex Crichton / Copyright (c) 2017 The Tokio Authors
@@ -347,7 +347,7 @@ tray-icon 0.25.1: copyright notice that is included in or attached to the work /
 typenum 1.20.1: copyright notice that is included in or attached to the work / copyright license to reproduce, prepare Derivative Works of, / (c) You must retain, in the Source form of any Derivative Works / Copyright 2014 Paho Lurie-Gregg
 unicode-segmentation 1.13.3: copyright notice that is included in or attached to the work / copyright license to reproduce, prepare Derivative Works of, / (c) You must retain, in the Source form of any Derivative Works / Copyright [yyyy] [name of copyright owner]
 unicode-width 0.2.3: copyright notice that is included in or attached to the work / copyright license to reproduce, prepare Derivative Works of, / (c) You must retain, in the Source form of any Derivative Works / Copyright [yyyy] [name of copyright owner]
-url 2.5.8: copyright notice that is included in or attached to the work / copyright license to reproduce, prepare Derivative Works of, / (c) You must retain, in the Source form of any Derivative Works / Copyright [yyyy] [name of copyright owner]
+url 2.5.9: copyright notice that is included in or attached to the work / copyright license to reproduce, prepare Derivative Works of, / (c) You must retain, in the Source form of any Derivative Works / Copyright [yyyy] [name of copyright owner]
 uuid 1.29.2: copyright notice that is included in or attached to the work / copyright license to reproduce, prepare Derivative Works of, / (c) You must retain, in the Source form of any Derivative Works / Copyright [yyyy] [name of copyright owner]
 version_check 0.9.5: copyright notice that is included in or attached to the work / copyright license to reproduce, prepare Derivative Works of, / (c) You must retain, in the Source form of any Derivative Works / Copyright [yyyy] [name of copyright owner]
 wasi 0.11.1+wasi-snapshot-preview1: copyright notice that is included in or attached to the work / copyright license to reproduce, prepare Derivative Works of, / (c) You must retain, in the Source form of any Derivative Works / Copyright [yyyy] [name of copyright owner]
@@ -1143,7 +1143,7 @@ serde-untagged 0.1.9: copyright notice that is included in or attached to the wo
 serde_core 1.0.229: copyright notice that is included in or attached to the work / copyright license to reproduce, prepare Derivative Works of, / (c) You must retain, in the Source form of any Derivative Works
 serde_derive 1.0.229: copyright notice that is included in or attached to the work / copyright license to reproduce, prepare Derivative Works of, / (c) You must retain, in the Source form of any Derivative Works
 serde_derive_internals 0.29.1: copyright notice that is included in or attached to the work / copyright license to reproduce, prepare Derivative Works of, / (c) You must retain, in the Source form of any Derivative Works
-serde_json 1.0.154: copyright notice that is included in or attached to the work / copyright license to reproduce, prepare Derivative Works of, / (c) You must retain, in the Source form of any Derivative Works
+serde_json 1.0.157: copyright notice that is included in or attached to the work / copyright license to reproduce, prepare Derivative Works of, / (c) You must retain, in the Source form of any Derivative Works
 serde_repr 0.1.21: copyright notice that is included in or attached to the work / copyright license to reproduce, prepare Derivative Works of, / (c) You must retain, in the Source form of any Derivative Works
 syn 2.0.119: copyright notice that is included in or attached to the work / copyright license to reproduce, prepare Derivative Works of, / (c) You must retain, in the Source form of any Derivative Works
 syn 3.0.10: copyright notice that is included in or attached to the work / copyright license to reproduce, prepare Derivative Works of, / (c) You must retain, in the Source form of any Derivative Works
