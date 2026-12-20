@@ -5,6 +5,9 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Version
 
 ## [Unreleased]
 
+## [0.1.6] - 2026-12-20
+Extra link schemes and a menu category per app, no white flash before a site paints, and changed icons that show at once.
+
 ### Added
 - Extra link schemes per app (`external_schemes`; Edit → Advanced, or `penates create --external-scheme`): links
   such as `zoommtg://…` open the program registered for them, beside `http`, `https`, `mailto` and `tel`. Off
@@ -26,6 +29,7 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Version
 
 ### Changed
 - GitHub links and repo names use the account's lowercase name, `natetronn` (the old spelling still works).
+- The `cookie` library is updated to 0.18.3, which fixes a security advisory about its private cookies.
 
 ## [0.1.5] - 2026-11-19
 Ctrl+Shift+T hides the toolbar and shows it again, a checksum file with every release, and App Catalog icons that change at once.
@@ -167,7 +171,8 @@ First release. Verified by hand on Linux (KDE Plasma, Wayland); Linux, Windows a
 - A page's own script can still navigate the window to another site (only link clicks are sent to the browser).
 - Two apps whose ids hash to the same loopback port lose single-window mode and the "is it running" check (rare).
 
-[Unreleased]: https://github.com/natetronn/penates/compare/v0.1.5...HEAD
+[Unreleased]: https://github.com/natetronn/penates/compare/v0.1.6...HEAD
+[0.1.6]: https://github.com/natetronn/penates/compare/v0.1.5...v0.1.6
 [0.1.5]: https://github.com/natetronn/penates/compare/v0.1.4...v0.1.5
 [0.1.4]: https://github.com/natetronn/penates/compare/v0.1.3...v0.1.4
 [0.1.3]: https://github.com/natetronn/penates/compare/v0.1.2...v0.1.3
