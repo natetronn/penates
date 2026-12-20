@@ -1,6 +1,7 @@
 //! Sets `PENATES_BUILD_VERSION`, the version shown to people: the plain version for a release build
 //! (the commit is tagged `v<version>`), else `<version>+<commit>` so a development build is never
-//! mistaken for a release. Without git (a source tarball) it is the plain version.
+//! mistaken for a release. Without git: `<version>+<PENATES_BUILD_REV>` when that is set (the Nix
+//! flake sets it to the commit), else the plain version (a source tarball).
 
 use std::path::Path;
 use std::process::Command;
@@ -18,7 +19,10 @@ fn main() {
         && std::env::var("GITHUB_REF_NAME").is_ok_and(|n| n == format!("v{version}"));
     let shown = match git(&root, &["rev-parse", "--short", "HEAD"]) {
         _ if ci_release => version.clone(),
-        None => version.clone(),
+        None => match std::env::var("PENATES_BUILD_REV") {
+            Ok(rev) if !rev.is_empty() => format!("{version}+{rev}"),
+            _ => version.clone(),
+        },
         Some(_) if git(&root, &["tag", "--points-at", "HEAD"]).is_some_and(|t| t.lines().any(|t| t == format!("v{version}"))) => {
             version.clone()
         }
@@ -27,6 +31,7 @@ fn main() {
     println!("cargo:rustc-env=PENATES_BUILD_VERSION={shown}");
     println!("cargo:rerun-if-env-changed=GITHUB_REF_NAME");
     println!("cargo:rerun-if-env-changed=GITHUB_REF_TYPE");
+    println!("cargo:rerun-if-env-changed=PENATES_BUILD_REV");
     // Rebuild when the commit or the tags change.
     for p in [".git/HEAD", ".git/refs/heads", ".git/refs/tags", ".git/packed-refs"] {
         println!("cargo:rerun-if-changed={}", root.join(p).display());
