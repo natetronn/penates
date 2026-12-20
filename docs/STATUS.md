@@ -1,6 +1,6 @@
 # Status
 
-What has actually been run, and where. Last updated 2026-11-17, version 0.1.5.
+What has actually been run, and where. Last updated 2026-12-20, version 0.1.6.
 
 | Platform | Build, tests, lint | App launched | Checked by hand |
 |---|---|---|---|
@@ -10,7 +10,7 @@ What has actually been run, and where. Last updated 2026-11-17, version 0.1.5.
 | macOS (Intel) | release build only | no | no |
 
 ## Automated (Every Push)
-- **Unit tests** (38): config and URL handling, the id rule, host patterns and matching, names from pages and
+- **Unit tests** (56): config and URL handling, the id rule, host patterns and matching, names from pages and
   addresses (including other alphabets), icon ranking, size limits, ICO files with grayscale PNG entries, grayscale tray icons, catalog parsing and presets
   (including "never JavaScript"), the catalog listing, catalog submissions, settings migration, export format and import safety, single-instance
   messaging, download names, CLI argument rules, and the CLI exiting quietly on a closed pipe. One test runs the runner's JavaScript link rule in Node and
@@ -20,6 +20,8 @@ What has actually been run, and where. Last updated 2026-11-17, version 0.1.5.
   Start Menu shortcut or `.app` bundle), launch it through that launcher, open the manager, export, remove and
   import it. On Linux also: a second launch hands over to the first, a second manager exits, and removing a
   running app's data is refused.
+- **Nix package** (Linux, when the flake, the Cargo files, a build script, the launcher or the icons change):
+  `nix build .#penates`, then the version it shows and a launcher it writes (`Exec="penates-desktop"`).
 
 ## Verified on Linux by Hand
 | Area | How it was checked |
@@ -36,9 +38,9 @@ What has actually been run, and where. Last updated 2026-11-17, version 0.1.5.
 | Navigation keys | automated on a local test site: Alt+Left went back, the mouse's forward button went forward, F5 reloaded; Alt+Left also confirmed with a real keypress (real mouse side buttons still to be tried). Alt+Home and the key list (F1, Ctrl+/), automated in a real app window on a local test site: F1 and Ctrl+/ show and hide the list, Esc closes it, a page that handles Ctrl+/ itself keeps it, F1 still works there, and Alt+Home went to the start page |
 | Links (automated, 2026-11-15) | a local test site: an embedded frame from another site loads, a same-site link navigates in the app, and a link to another site does **not** load in the app |
 | Links (real clicks, 2026-11-15, current code) | on a local test site: a link to another site opened the browser; a same-site `target=_blank` link opened a Penates popup window, not the browser; a link to another site inside that popup opened the browser |
-| Extra link schemes (automated, 2026-12-20) | two scratch apps on a virtual display, a local test page redirecting to `example-app://`, `other-app://` and `file:`, with a stand-in for the system opener that only records what it is given: with `external_schemes = ["example-app"]` both `example-app://` links were handed over and `other-app://` was dropped; without the setting all were dropped; `file:` never reached the opener (WebKit refuses it before Penates sees it). Real click (a test build on KDE Plasma, Wayland, 2026-12-20): with `appstream` listed, a link to `appstream://org.kde.kate.desktop` added by custom JavaScript was handed to the system, whose appstream handler opened Kate; without it, the click did nothing. Windows and macOS untested |
+| Extra link schemes (automated, 2026-12-20) | two scratch apps on a virtual display, a local test page redirecting to `example-app://`, `other-app://` and `file:`, with a stand-in for the system opener that only records what it is given: with `external_schemes = ["example-app"]` both `example-app://` links were handed over and `other-app://` was dropped; without the setting all were dropped; `file:` never reached the opener (WebKit refuses it before Penates sees it). Real click (a test build on KDE Plasma, Wayland, 2026-12-20): with `appstream` listed, a link to `appstream://org.kde.kate.desktop` added by custom JavaScript was handed to the system, whose appstream handler opened Kate; without it, the click did nothing. With a program of one's own (0.1.6 release on KDE Plasma, Wayland, 2026-12-20): a page setting `location.href` to a listed custom scheme, registered to a desktop entry with `x-scheme-handler/<scheme>`, started that program. Windows and macOS untested |
 | Icon changes (CLI, scratch folders, 2026-12-20) | setting an icon twice gave two file names, each written into the config and the launcher's `Icon=`, with the old file deleted; the same picture again kept its name; an old `app.png` and `app.ico` moved to the new name; `remove` deleted every icon file of the app. By hand in a test build on KDE Plasma (Wayland), 2026-12-20: a changed icon showed in the menu without restarting Plasma. GNOME, Windows (`.ico` next to the PNG) and macOS (`lsregister -f` after a bundle is rewritten) not tried |
-| Menu category (by hand, 2026-12-20) | a test build on KDE Plasma (Wayland): YouTube Music added from the App Catalog appeared under Multimedia, and changing its category under Edit → General moved it in the menu |
+| Menu category (by hand, 2026-12-20) | a test build on KDE Plasma (Wayland): YouTube Music added from the App Catalog appeared under Multimedia, and changing its category under Edit → General moved it in the menu. With the 0.1.6 release: editing `menu_category` in an app's config by hand, then `penates install <id>`, rewrote the launcher's `Categories=` and kept every other setting |
 | Start background (automated, 2026-12-20) | on a virtual display, a local site that answers after 4 s, captured 2.5 s after launch: an app with `theme = "dark"` showed `#1b1b1b` with and without the toolbar (the toolbar itself dark), one with `theme = "light"` showed white, and all showed the site's own color once it loaded. By hand in a test build on a dark KDE Plasma desktop (Wayland), 2026-12-20, with `theme = "system"`: no white flash at start, on reload or on back/forward. Windows and macOS not tried |
 | Sign-in | GitHub and Tailscale signed in inside their app windows (both redirect within the window) |
 | Preset update in the manager (real clicks) | a test catalog with a newer GitHub preset: Updates listed 1.1.0 → 1.1.1, Update applied it (version and the new in-app host saved), nothing else in the app changed; with the live catalog, Cloudflare 1.0.0 → 1.0.1 applied and the icon the user had picked was kept |
