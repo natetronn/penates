@@ -71,6 +71,7 @@ makepkg -si                         # builds your checkout and installs penates 
 ```
 
 Or just run it from the checkout: `cargo build --workspace`, then `target/debug/penates gui`.
+On Nix or NixOS, `nix develop` first gives a shell with the libraries and build tools (`flake.nix`).
 
 ## Quick Start
 ```sh

@@ -18,6 +18,8 @@ Linux (WebKitGTK) is the main platform; Windows and macOS are built, tested and 
 - Docs: `docs/*.md` (architecture, CLI, configuration, updates, sharing, packaging, releasing, status).
 
 ## Commands
+On Nix/NixOS, run these inside `nix develop` (or `nix develop -c <command>`): the system has no C compiler or
+WebKitGTK headers of its own; `flake.nix` provides them.
 ```sh
 cargo build --workspace
 cargo test --workspace                                   # includes a Node check of the JS link rule
