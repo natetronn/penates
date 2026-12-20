@@ -1,0 +1,39 @@
+name: Nix
+# Builds the flake's package (flake.nix) the way a Nix or NixOS user gets it, and checks that it runs and
+# writes launchers that survive updates. Only when something it depends on changes: the build is a full
+# release-grade compile. The libraries come prebuilt from cache.nixos.org; only Penates itself compiles.
+on:
+  push:
+    branches: [main]
+    paths: &paths
+      - flake.nix
+      - flake.lock
+      - Cargo.toml
+      - Cargo.lock
+      - '**/Cargo.toml'
+      - '**/build.rs'
+      - packaging/penates.desktop
+      - src-tauri/icons/**
+      - .github/workflows/nix.yml
+  pull_request:
+    paths: *paths
+  workflow_dispatch:
+
+jobs:
+  package:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: cachix/install-nix-action@v31
+      - name: Build the package
+        run: nix build .#penates -L
+      - name: It runs, and its launchers name penates-desktop rather than a store path
+        run: |
+          set -euo pipefail
+          ver="$(sed -n 's/^version = "\(.*\)"/\1/p' Cargo.toml | head -1)"
+          ./result/bin/penates --version | tee /dev/stderr | grep -q "^penates $ver+"
+          export XDG_CONFIG_HOME="$RUNNER_TEMP/c" XDG_DATA_HOME="$RUNNER_TEMP/d" XDG_CACHE_HOME="$RUNNER_TEMP/k"
+          ./result/bin/penates create http://127.0.0.1:9/ --name "Nix Check" --id nix-check
+          grep -x 'Exec="penates-desktop" --run nix-check' "$XDG_DATA_HOME/applications/penates-nix-check.desktop"
+          test -f result/share/applications/penates.desktop
+          test -f result/share/icons/hicolor/scalable/apps/penates.svg

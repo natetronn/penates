@@ -7,7 +7,7 @@
 | Arch package (`penates-bin`, for `pacman -U`) | `scripts/make-arch-package.sh` on Arch (not as root): the AUR `penates-bin` PKGBUILD pointed at the local tarball; the Release workflow runs it in an `archlinux:base-devel` container | `dist/penates-bin-<ver>-1-x86_64.pkg.tar.zst`, attached to the release |
 | AUR (`penates`) | builds the tagged source with `cargo` (x86_64 and aarch64); files in `packaging/aur/penates` | both refreshed by `scripts/publish-release.py` |
 | Arch / CachyOS (local) | `cd packaging/arch && makepkg -si` | `penates-<ver>-1-x86_64.pkg.tar.zst` |
-| Nix flake (`packages.<system>.default`) | `nix build` (source, the release's settings; shows `<version>+<commit>`) | `result/bin/penates`, `penates-desktop`; `nix run github:natetronn/penates` |
+| Nix flake (`packages.<system>.default`) | `nix build` (source, the release's settings; shows `<version>+<commit>`) | `result/bin/penates`, `penates-desktop`; `nix run github:natetronn/penates`. CI's Nix workflow builds and runs it when the flake, Cargo files or build scripts change |
 | Portable tarball (any *nix) | `./scripts/make-tarball.sh` | `dist/penates-<ver>-<triple>.tar.gz` (contains `install.sh`; `PREFIX=$HOME/.local ./install.sh`) |
 | Windows (NSIS), macOS (`.app`, `.dmg`) | push a `v*` tag; `.github/workflows/release.yml` | a draft GitHub release |
 
