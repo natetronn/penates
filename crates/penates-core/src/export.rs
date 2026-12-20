@@ -109,6 +109,8 @@ pub struct Summary {
     pub camera_microphone: bool,
     /// The file turns on developer tools (switched off on import).
     pub devtools: bool,
+    /// Extra link schemes the file hands to the system (removed on import).
+    pub external_schemes: Vec<String>,
     /// An app with this id already exists here.
     pub exists: bool,
 }
@@ -132,6 +134,7 @@ pub fn inspect(f: &ExportFile) -> Vec<Summary> {
                 all_links_in_app: !c.external_links_in_browser,
                 camera_microphone: c.allow_camera_microphone,
                 devtools: c.devtools,
+                external_schemes: c.external_schemes.clone(),
             }
         })
         .collect()
@@ -180,7 +183,7 @@ pub struct ImportReport {
     /// (id in the file, id used here)
     pub renamed: Vec<(String, String)>,
     pub js_removed: Vec<String>,
-    /// Apps whose camera/microphone access or developer tools were switched off.
+    /// Apps whose camera/microphone access, developer tools or extra link schemes were switched off.
     pub permissions_reset: Vec<String>,
     pub settings_applied: bool,
     pub errors: Vec<String>,
@@ -235,8 +238,11 @@ fn import_one(a: &ExportedApp, id: &str, old: Option<&WebApp>, opts: &ImportOpti
     if !opts.allow_js && cfg.inject_js.take().is_some() {
         report.js_removed.push(id.to_string());
     }
-    if cfg.allow_camera_microphone || cfg.devtools {
+    // Like camera and developer tools, extra link schemes are a permission: they let the site start
+    // other programs, so the person turns them on here, not the file's author.
+    if cfg.allow_camera_microphone || cfg.devtools || !cfg.external_schemes.is_empty() {
         (cfg.allow_camera_microphone, cfg.devtools) = (false, false);
+        cfg.external_schemes.clear();
         report.permissions_reset.push(id.to_string());
     }
     cfg.catalog_version = None; // let the preset re-apply here
@@ -269,6 +275,7 @@ mod tests {
         c.allow_camera_microphone = true;
         c.devtools = true;
         c.internal_hosts = vec!["*.com".into()];
+        c.external_schemes = vec!["example-app".into()];
         serde_json::to_string(&ExportFile {
             format: FORMAT.into(),
             version: VERSION,
@@ -297,6 +304,7 @@ mod tests {
         assert!(s[0].custom_js && !s[0].custom_css);
         assert!(s[0].camera_microphone && s[0].devtools);
         assert_eq!(s[0].extra_hosts, ["*.com"]);
+        assert_eq!(s[0].external_schemes, ["example-app"]);
     }
 
     #[test]

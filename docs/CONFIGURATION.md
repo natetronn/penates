@@ -27,6 +27,7 @@ Each app is one TOML file, `~/.config/penates/apps/<id>.toml` (other systems: se
 | `external_links_in_browser` | `true` | links to other sites (not this one, its `www.` twin, or `internal_hosts`) open in your browser |
 | `internal_hosts` | `[]` | extra hosts that stay in the app, e.g. a sign-in page. `*.example.com` matches it and every subdomain. Saved lowercase without scheme or path; wildcards over a whole top-level domain (`*.com`) are refused |
 | `inject_css`, `inject_js` | none | injected into every page (JS runs before page scripts) |
+| `external_schemes` | `[]` | extra link schemes handed to the system, e.g. `["zoommtg"]`: a link or redirect to `zoommtg://…` then opens the program registered for it. `http`, `https`, `mailto` and `tel` always are. Saved lowercase without `:`; `file`, `javascript`, `data`, `smb` and the web view's own schemes are refused. Not set by presets, and removed on import |
 | `theme` | `"system"` | `"system"`, `"light"` or `"dark"` window theme (Windows and macOS; see [THEMING](THEMING.md)) |
 | `allow_notifications` | `true` | let the site show desktop notifications (Linux; see below) |
 | `allow_camera_microphone` | `false` | let the site use the camera and microphone, for video calls (Linux; see below). Never screen sharing |

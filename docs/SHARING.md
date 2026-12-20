@@ -19,7 +19,7 @@ penates import backup.penates --on-conflict skip
 ```
 In the manager: **Apps → Import…** (a file or a link), review, then Import.
 
-Before anything is added you see each app and its address, flagged when it already exists, has custom JavaScript, custom CSS or a custom user agent, keeps other sites in its window (listed by name), keeps all links in the app, or asks for camera/microphone or developer tools.
+Before anything is added you see each app and its address, flagged when it already exists, has custom JavaScript, custom CSS or a custom user agent, keeps other sites in its window (listed by name), keeps all links in the app, asks for camera/microphone or developer tools, or hands extra link types (such as `zoommtg:`) to other programs.
 
 ## What Is in the File
 JSON with `format: "penates-export"` and `version`, then for each app its configuration and its icon (our PNG, base64). Optionally the manager and update settings. **Never** cookies, logins, local storage or cache: those live in the browsing profile, which is not exported.
@@ -27,7 +27,7 @@ JSON with `format: "penates-export"` and `version`, then for each app its config
 ## Safety
 Treat a `.penates` file like a script from its sender.
 - **Custom JavaScript** runs inside the site and can read what you type there. It is **removed on import** unless you pass `--allow-js` or tick "Keep custom JavaScript".
-- **Camera, microphone and developer tools** are always **switched off** on import. Turn them back on under Edit if you want them.
+- **Camera, microphone and developer tools** are always **switched off** on import, and **extra link schemes** (`external_schemes`, which let the site start other programs) are always removed. Turn them back on under Edit if you want them.
 - **Extra in-app sites** are shown by name before you import: there is no address bar in an app window, so a page from one of them looks like part of the app.
 - **Settings** include the app catalogs in use, which decide which presets your apps get. They are applied only with `--settings` or the matching checkbox.
 - Ids, URLs, hosts and sizes from the file are validated (a path-like id becomes a safe one; only http and https addresses are accepted). Files over 20 MB or with more than 500 apps are rejected.

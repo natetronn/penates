@@ -9,7 +9,7 @@ function mkIcon(letter, color) {
   x.fillStyle = color; x.beginPath(); x.roundRect(8, 8, 112, 112, 26); x.fill(); x.fillStyle = '#fff'; x.font = '600 64px system-ui,sans-serif';
   x.textAlign = 'center'; x.textBaseline = 'middle'; x.fillText(letter, 64, 68); return c.toDataURL('image/png');
 }
-const DEF = { width: 1200, height: 800, zoom: 1, user_agent: null, inject_css: null, inject_js: null, internal_hosts: [], single_instance: true,
+const DEF = { width: 1200, height: 800, zoom: 1, user_agent: null, inject_css: null, inject_js: null, internal_hosts: [], external_schemes: [], single_instance: true,
   start_maximized: true, start_fullscreen: false, start_as: 'window', resizable: true, always_on_top: false, decorations: true, toolbar: true, toolbar_color: 'default', external_links_in_browser: true, devtools: false,
   allow_notifications: true, allow_camera_microphone: false, tray: false, tray_grayscale: false, close_to_tray: false, theme: 'system', custom_icon: false,
   catalog_id: null, catalog_version: null, launcher: true };
@@ -58,7 +58,7 @@ const H = {
     await wait(300);
     if (isUrl && !/^https?:\/\//.test(source.trim())) throw source + ': not a web address';
     const summary = sample.map(([id, name, url, js]) => ({ id, name, url, custom_js: js, custom_css: id === 'linear', user_agent: false, has_icon: true,
-      extra_hosts: CAT[id] ? CAT[id].hosts : [], all_links_in_app: false, camera_microphone: id === 'cloudflare', devtools: false, exists: db.some((a) => a.id === id) }));
+      extra_hosts: CAT[id] ? CAT[id].hosts : [], all_links_in_app: false, camera_microphone: id === 'cloudflare', devtools: false, external_schemes: [], exists: db.some((a) => a.id === id) }));
     return { json: 'sample', summary, has_settings: true };
   },
   async import_apps({ onConflict, allowJs, settings: withSettings }) {
@@ -93,6 +93,15 @@ const H = {
     app.width = Math.min(Math.max(app.width, 200), 10000); app.height = Math.min(Math.max(app.height, 200), 10000); app.zoom = Math.min(Math.max(app.zoom, 0.25), 5);
     app.internal_hosts = app.internal_hosts.map((h) => h.trim().toLowerCase()).filter(Boolean);
     const bad = app.internal_hosts.find((h) => !/^(\*\.)?[a-z0-9-]+(\.[a-z0-9-]+)+$/.test(h)); if (bad) throw `'${bad}' is not a host name (use example.com or *.example.com)`;
+    const schemes = [];
+    for (const raw of app.external_schemes || []) {
+      if (!raw.trim()) continue; const s = raw.trim().toLowerCase().replace(/(:\/\/|:)$/, '');
+      if (!/^[a-z][a-z0-9+.-]{0,63}$/.test(s)) throw `'${raw.trim()}' is not a link scheme (use a name like zoommtg)`;
+      if (['http', 'https', 'mailto', 'tel'].includes(s)) throw `${s}: links are always handed to the system; leave it out`;
+      if (['file', 'javascript', 'vbscript', 'data', 'blob', 'about', 'filesystem', 'view-source', 'ws', 'wss', 'tauri', 'ipc', 'asset', 'smb'].includes(s)) throw `${s}: links cannot be handed to the system`;
+      if (!schemes.includes(s)) schemes.push(s);
+    }
+    app.external_schemes = schemes;
     for (const k of ['user_agent', 'inject_css', 'inject_js']) if (!(app[k] || '').trim()) app[k] = null;
     Object.assign(a, app, { icon: a.icon, custom_icon: a.custom_icon }); return { app: clone(a), warning: null };
   },

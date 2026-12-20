@@ -72,13 +72,14 @@ fn id_bytes(id: &str) -> [u8; 16] {
 }
 
 /// Hand a link the app won't load itself to the OS, but only for schemes a browser would open
-/// without asking. `file:`, `smb:` and custom app schemes are dropped: a site must not be able to
-/// make the desktop open local files or launch other programs.
-fn open_external(u: &url::Url) {
+/// without asking, plus the app's own `external_schemes`. `file:`, `smb:` and other custom app schemes
+/// are dropped: a site must not be able to make the desktop open local files or launch other programs
+/// unless the person listed that scheme for this app.
+fn open_external(cfg: &WebApp, u: &url::Url) {
     // At most one hand-off per second, so a page cannot flood the desktop with browser tabs or
     // mail windows.
     static LAST: Mutex<Option<std::time::Instant>> = Mutex::new(None);
-    if !matches!(u.scheme(), "http" | "https" | "mailto" | "tel") {
+    if !cfg.opens_externally(u) {
         eprintln!("blocked opening {}: link", u.scheme());
         return;
     }
@@ -317,13 +318,14 @@ macro_rules! with_rules {
             b = b.user_agent(ua);
         }
         let (popup_cfg, visited, handle): (WebApp, Visited, tauri::AppHandle) = (cfg.clone(), $visited.clone(), $handle);
-        b.on_navigation(|u| {
+        let nav_cfg = cfg.clone();
+        b.on_navigation(move |u| {
             // Web pages (including embedded frames from other sites) load; anything else (mailto:,
             // custom app schemes) is handed to the OS when safe, never loaded.
             if matches!(u.scheme(), "http" | "https" | "about" | "blob" | "data") {
                 true
             } else {
-                open_external(u);
+                open_external(&nav_cfg, u);
                 false
             }
         })
@@ -340,7 +342,7 @@ macro_rules! with_rules {
                     None => tauri::webview::NewWindowResponse::Deny,
                 }
             } else {
-                open_external(&u);
+                open_external(&popup_cfg, &u);
                 tauri::webview::NewWindowResponse::Deny
             }
         })
@@ -723,7 +725,7 @@ fn toolbar_action(webview: tauri::Webview, app: tauri::AppHandle, cfg: tauri::St
         },
         "browser" => {
             if let Ok(u) = site.url() {
-                open_external(&u);
+                open_external(&cfg, &u);
             }
             Ok(())
         }

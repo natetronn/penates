@@ -242,6 +242,7 @@ function importFlags(s) {
     s.user_agent ? el("span", { class: "chip" }, "custom user agent") : null,
     s.all_links_in_app ? el("span", { class: "chip warn" }, "keeps all links in the app") : null,
     s.camera_microphone || s.devtools ? el("span", { class: "chip", title: "Switched off on import; turn it back on under Edit if you want it" }, "camera/mic or devtools: switched off") : null,
+    s.external_schemes.length ? el("span", { class: "chip", title: "Removed on import; add them back under Edit → Advanced if you want them" }, `opens ${s.external_schemes.join(", ")} links: removed`) : null,
   ];
 }
 
@@ -269,7 +270,7 @@ function importResult(r) {
   if (r.skipped.length) bits.push(`skipped ${r.skipped.length}`);
   if (r.renamed.length) bits.push(`renamed ${r.renamed.length}`);
   if (r.js_removed.length) bits.push(`removed custom JavaScript from ${r.js_removed.length}`);
-  if (r.permissions_reset.length) bits.push(`switched off camera/mic and devtools for ${r.permissions_reset.length}`);
+  if (r.permissions_reset.length) bits.push(`switched off camera/mic, devtools and link types for ${r.permissions_reset.length}`);
   if (r.settings_applied) bits.push("applied settings");
   sayWith(bits.join(", ") + ".", r.errors);
 }
@@ -292,7 +293,7 @@ function renderImport(root) {
       anyExists ? el("label", { class: "f" }, "If an app already exists", conflict) : null,
       anyJs ? el("label", { class: "chk" }, allowJs, el("span", {}, "Keep custom JavaScript", el("small", {}, "Leave off unless you trust the source"))) : null,
       d.has_settings ? el("label", { class: "chk" }, withSettings, el("span", {}, "Also apply the settings in this file", el("small", {}, "Look, accent and the app catalogs in use. Other catalogs decide which presets your apps get."))) : null,
-      el("p", { class: "hint" }, "Files contain configs and icons only, never logins or cookies. Camera, microphone and developer tools are always switched off on import.")),
+      el("p", { class: "hint" }, "Files contain configs and icons only, never logins or cookies. Camera, microphone, developer tools and extra link types are always switched off on import.")),
     el("div", { class: "formbar" },
       el("button", { class: "primary", textContent: "Import", onclick: (ev) => busy(ev.target, "Importing…", async () => {
         importResult(await invoke("import_apps", { json: d.json, onConflict: conflict.value, allowJs: allowJs.checked, settings: withSettings.checked }));
@@ -322,7 +323,8 @@ const FIELDS = {
     ["external_links_in_browser", "Open other sites in my browser", "bool", "Links outside this site and the hosts below leave the app"],
     ["user_agent", "User agent (blank = default)", "text"],
     ["internal_hosts", "Extra in-app hosts, one per line (*.example.com allowed)", "lines"]],
-  Advanced: [["inject_css", "Custom CSS", "area"], ["inject_js", "Custom JavaScript (runs before page scripts)", "area"]],
+  Advanced: [["inject_css", "Custom CSS", "area"], ["inject_js", "Custom JavaScript (runs before page scripts)", "area"],
+    ["external_schemes", "Other link types to hand to the system, one per line (e.g. zoommtg)", "lines", { help: "Links such as zoommtg://… then open the program your computer has for them. Web, mail and phone links always do. Only add types you trust this site with." }]],
 };
 /** Settings that only mean something when another one is on. */
 const NEEDS = { tray_grayscale: "tray", close_to_tray: "tray" };
@@ -383,7 +385,7 @@ function fieldInput(a, k, label, type, extra) {
   const input = type === "lines" || type === "area"
     ? el("textarea", { value: val, id: "f-" + k })
     : el("input", { type, value: val, id: "f-" + k, ...(type === "number" ? { step: extra?.step ?? 1 } : {}) });
-  const node = el("label", { class: "f" }, label, input);
+  const node = el("label", { class: "f" }, label, input, extra?.help ? el("small", { class: "hint" }, extra.help) : null);
   if (type === "area" || type === "lines") node.style.gridColumn = "1/-1";
   return { input, node, check: false };
 }

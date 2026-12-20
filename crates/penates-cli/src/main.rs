@@ -35,6 +35,9 @@ enum Cmd {
         /// Extra host that stays in-app (repeatable, supports *.wildcard)
         #[arg(long = "internal-host")]
         internal_hosts: Vec<String>,
+        /// Extra link scheme handed to the system, e.g. zoommtg (repeatable; http, https, mailto and tel always are)
+        #[arg(long = "external-scheme")]
+        external_schemes: Vec<String>,
         /// File of CSS to inject
         #[arg(long)]
         inject_css: Option<PathBuf>,
@@ -237,8 +240,8 @@ fn spawn_desktop(args: &[&str]) -> Result<()> {
 #[allow(clippy::too_many_arguments)]
 fn cmd_create(
     url: String, name: Option<String>, id: Option<String>, icon: Option<String>, user_agent: Option<String>,
-    width: f64, height: f64, zoom: f64, internal_hosts: Vec<String>, inject_css: Option<PathBuf>,
-    inject_js: Option<PathBuf>, devtools: bool, no_toolbar: bool, no_install: bool, force: bool,
+    width: f64, height: f64, zoom: f64, internal_hosts: Vec<String>, external_schemes: Vec<String>,
+    inject_css: Option<PathBuf>, inject_js: Option<PathBuf>, devtools: bool, no_toolbar: bool, no_install: bool, force: bool,
 ) -> Result<()> {
     let c = ops::create(ops::NewApp {
         url,
@@ -250,6 +253,7 @@ fn cmd_create(
         height,
         zoom,
         internal_hosts,
+        external_schemes,
         inject_css: read_opt(inject_css)?,
         inject_js: read_opt(inject_js)?,
         devtools,
@@ -348,6 +352,9 @@ fn import_flags(s: &export::Summary) -> Vec<String> {
     if s.camera_microphone || s.devtools {
         flags.push("asks for camera/microphone or developer tools (switched off on import)".into());
     }
+    if !s.external_schemes.is_empty() {
+        flags.push(format!("hands {} links to other programs (removed on import)", s.external_schemes.join(", ")));
+    }
     flags
 }
 
@@ -388,7 +395,7 @@ fn cmd_import(source: &str, on_conflict: OnConflict, allow_js: bool, settings: b
     r.renamed.iter().for_each(|(a, b)| println!("  ({a} already existed; saved as {b})"));
     r.skipped.iter().for_each(|id| println!("skipped {id} (already exists)"));
     r.js_removed.iter().for_each(|id| println!("removed custom JavaScript from {id}"));
-    r.permissions_reset.iter().for_each(|id| println!("switched off camera/microphone and developer tools for {id}"));
+    r.permissions_reset.iter().for_each(|id| println!("switched off camera/microphone, developer tools and extra link schemes for {id}"));
     if r.settings_applied {
         println!("applied settings");
     }
@@ -565,9 +572,9 @@ fn main() -> Result<()> {
 fn run(cmd: Cmd) -> Result<()> {
     match cmd {
         Cmd::Create {
-            url, name, id, icon, user_agent, width, height, zoom, internal_hosts, inject_css, inject_js, devtools,
+            url, name, id, icon, user_agent, width, height, zoom, internal_hosts, external_schemes, inject_css, inject_js, devtools,
             no_toolbar, no_install, force,
-        } => cmd_create(url, name, id, icon, user_agent, width, height, zoom, internal_hosts, inject_css, inject_js, devtools, no_toolbar, no_install, force),
+        } => cmd_create(url, name, id, icon, user_agent, width, height, zoom, internal_hosts, external_schemes, inject_css, inject_js, devtools, no_toolbar, no_install, force),
         Cmd::List { json } => cmd_list(json),
         Cmd::Show { id } => {
             store::load(&id)?;

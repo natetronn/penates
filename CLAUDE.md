@@ -42,8 +42,8 @@ cargo build --release --workspace --features penates-desktop/custom-protocol   #
 - Keep the Rust link rule (`WebApp::is_internal`) and the JavaScript one (`matcher_script` in `runner.rs`) in step;
   the `js_and_rust_link_rules_agree` test checks them.
 - App ids are lowercase `a-z 0-9 - _` (max 64), checked by `store::valid_id`; never build a path from an unchecked id.
-- Presets must never apply `inject_js`. Imports drop custom JavaScript unless allowed and always switch off
-  camera/microphone and devtools.
+- Presets must never apply `inject_js` or `external_schemes`. Imports drop custom JavaScript unless allowed and
+  always switch off camera/microphone and devtools and remove `external_schemes`.
 - The manager page has a content security policy: no inline scripts or `innerHTML`; build DOM with `el()`.
 - Docs say what was actually verified; update `docs/STATUS.md` and `CHANGELOG.md` with behavior changes.
 - Code, docs, the website, the demo, the design boards and screenshots, credits and licenses always match: a change

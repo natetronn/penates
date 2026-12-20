@@ -80,8 +80,6 @@ pub fn clean_name(s: &str) -> String {
 /// The ways an app can start (see `WebApp::start_as`).
 pub const START_AS: [&str; 3] = ["window", "minimized", "tray"];
 
-/// Clean up user-edited values. Fails on an unusable URL, an empty name or an entry in
-/// `internal_hosts` that is not a host name.
 /// A toolbar color as stored: "default", "site", "penates" or a lowercase `#rrggbb` (`#rgb` is expanded).
 pub fn normalize_toolbar_color(c: &str) -> Result<String> {
     let c = c.trim().to_ascii_lowercase();
@@ -99,6 +97,8 @@ pub fn normalize_toolbar_color(c: &str) -> Result<String> {
     }
 }
 
+/// Clean up user-edited values. Fails on an unusable URL, an empty name, an entry in `internal_hosts`
+/// that is not a host name, or an entry in `external_schemes` that `normalize_scheme` refuses.
 pub fn validate(app: &mut WebApp) -> Result<()> {
     app.url = normalize_url(&app.url)?;
     app.name = clean_name(&app.name);
@@ -115,6 +115,14 @@ pub fn validate(app: &mut WebApp) -> Result<()> {
         }
     }
     app.internal_hosts = hosts;
+    let mut schemes = vec![];
+    for s in app.external_schemes.iter().filter(|s| !s.trim().is_empty()) {
+        let s = crate::normalize_scheme(s)?;
+        if !schemes.contains(&s) {
+            schemes.push(s);
+        }
+    }
+    app.external_schemes = schemes;
     if !crate::settings::THEMES.contains(&app.theme.as_str()) {
         app.theme = "system".into();
     }
@@ -156,6 +164,8 @@ pub struct NewApp {
     pub height: f64,
     pub zoom: f64,
     pub internal_hosts: Vec<String>,
+    /// Extra link schemes handed to the system (see `WebApp::external_schemes`).
+    pub external_schemes: Vec<String>,
     pub inject_css: Option<String>,
     pub inject_js: Option<String>,
     pub devtools: bool,
@@ -180,6 +190,7 @@ impl Default for NewApp {
             height: d.height,
             zoom: d.zoom,
             internal_hosts: vec![],
+            external_schemes: vec![],
             inject_css: None,
             inject_js: None,
             devtools: false,
@@ -250,6 +261,7 @@ pub fn create(n: NewApp) -> Result<Created> {
         height: n.height,
         zoom: n.zoom,
         internal_hosts: n.internal_hosts,
+        external_schemes: n.external_schemes,
         inject_css: n.inject_css,
         inject_js: n.inject_js,
         devtools: n.devtools,
@@ -476,6 +488,12 @@ mod tests {
         a.internal_hosts = vec!["*.com".into()];
         assert!(validate(&mut a).is_err());
         a.internal_hosts.clear();
+        a.external_schemes = vec!["Example-App://".into(), "example-app".into(), " ".into()];
+        validate(&mut a).unwrap();
+        assert_eq!(a.external_schemes, ["example-app"]);
+        a.external_schemes = vec!["file".into()];
+        assert!(validate(&mut a).is_err());
+        a.external_schemes.clear();
         a.url = "javascript:alert(1)".into();
         assert!(validate(&mut a).is_err());
     }

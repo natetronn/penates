@@ -21,11 +21,11 @@ The `penates` command makes and manages apps from a terminal: `penates <command>
 | `check` | Check for a new Penates version and newer app presets (each reported separately). |
 | `update <id>` or `update --all` | Apply newer presets and refresh the site icon (never replaces a custom icon). `--all` updates four apps at a time and exits with an error if any failed. |
 | `export <id>... \| --all` | Write a `.penates` file: configs and icons only, never logins. `--settings` adds look, accent and the app catalogs (for backups); `-o <file>` (`-` for stdout). |
-| `import <file-or-url>` | Review a `.penates` file, then recreate its apps. `--on-conflict skip\|rename\|overwrite` (default rename), `--allow-js` keeps custom JavaScript (dropped by default), `--settings` applies its settings, `-y` skips the prompt. Camera/microphone access and developer tools are always switched off on import. |
+| `import <file-or-url>` | Review a `.penates` file, then recreate its apps. `--on-conflict skip\|rename\|overwrite` (default rename), `--allow-js` keeps custom JavaScript (dropped by default), `--settings` applies its settings, `-y` skips the prompt. Camera/microphone access and developer tools are always switched off on import, and extra link schemes removed. |
 | `remove <id> [--purge]` | Remove the app (also one whose config does not load). `--purge` also deletes its cookies and data, and is refused while the app runs. |
 
 ## `create` Options
-`-n/--name`, `--id` (lowercase letters, digits, `-`, `_`), `-i/--icon <file-or-url>`, `--user-agent`, `--width`, `--height`, `--zoom`, `--internal-host <host>` (repeatable), `--inject-css <file>`, `--inject-js <file>`, `--devtools`, `--no-toolbar` (no toolbar above the site), `--no-install` (no menu launcher; the app also won't add one when run), `--force` (replace an existing app with the same id).
+`-n/--name`, `--id` (lowercase letters, digits, `-`, `_`), `-i/--icon <file-or-url>`, `--user-agent`, `--width`, `--height`, `--zoom`, `--internal-host <host>` (repeatable), `--external-scheme <name>` (repeatable: an extra link scheme such as `zoommtg` handed to the system), `--inject-css <file>`, `--inject-js <file>`, `--devtools`, `--no-toolbar` (no toolbar above the site), `--no-install` (no menu launcher; the app also won't add one when run), `--force` (replace an existing app with the same id).
 
 Without `--id`, the id comes from the name (or, for names in other alphabets, from the address) and gets `-2`, `-3`... if it is taken.
 

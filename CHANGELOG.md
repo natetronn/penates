@@ -5,6 +5,12 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Version
 
 ## [Unreleased]
 
+### Added
+- Extra link schemes per app (`external_schemes`; Edit → Advanced, or `penates create --external-scheme`): links
+  such as `zoommtg://…` open the program registered for them, beside `http`, `https`, `mailto` and `tel`. Off
+  unless listed; `file`, `javascript`, `data`, `smb` and the web view's own schemes are refused, presets never
+  set it, imports remove it, and the one-link-per-second limit still applies.
+
 ### Changed
 - GitHub links and repo names use the account's lowercase name, `natetronn` (the old spelling still works).
 

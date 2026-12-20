@@ -72,5 +72,5 @@ catalogs can use them too.
 - An app links to a catalog entry by `catalog_id`, or automatically when its site matches (`www.` ignored). New apps link at create time.
 - A preset applies only when its `version` is newer than the app's `catalog_version`.
 - Hosts are added (never removed, and cleaned like hand-typed ones); `user_agent` and `inject_css` are replaced when the preset sets them. A user agent or CSS you gave at create time wins.
-- **Presets never inject JavaScript.** An `inject_js` field in a catalog entry is ignored, so whoever controls a catalog cannot run script inside your apps.
+- **Presets never inject JavaScript or open other programs.** `inject_js` and `external_schemes` fields in a catalog entry are ignored, so whoever controls a catalog cannot run script inside your apps or let their sites start programs on your computer.
 - **A custom icon you chose is never replaced.** `update` re-downloads the site's own icon only for apps with `custom_icon = false`, and rewrites files and the launcher only when something actually changed.

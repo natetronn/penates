@@ -52,8 +52,8 @@ pub struct CatalogEntry {
     pub category: Option<String>,
     pub tags: Vec<String>,
     pub popular: bool,
-    // `inject_js` is deliberately not read: "Update all" would otherwise let whoever controls the
-    // catalog address run script inside every matching app.
+    // `inject_js` and `external_schemes` are deliberately not read: "Update all" would otherwise let whoever
+    // controls the catalog address run script inside every matching app, or let its sites start other programs.
 }
 
 /// The catalogs in use, merged into one.
@@ -425,11 +425,11 @@ mod tests {
     }
 
     #[test]
-    fn presets_never_inject_javascript() {
-        let c = parse_catalog(r#"{"schema":1,"catalog":[{"id":"x","version":"9.0.0","url":"https://x.example/","inject_js":"steal()","inject_css":"a{}","internal_hosts":["*.COM","Login.X.example"]}]}"#).unwrap();
+    fn presets_never_inject_javascript_or_open_other_programs() {
+        let c = parse_catalog(r#"{"schema":1,"catalog":[{"id":"x","version":"9.0.0","url":"https://x.example/","inject_js":"steal()","external_schemes":["example-app"],"inject_css":"a{}","internal_hosts":["*.COM","Login.X.example"]}]}"#).unwrap();
         let mut app = WebApp { url: "https://x.example/".into(), ..Default::default() };
         assert!(apply_preset(&mut app, &c).is_some());
-        assert!(app.inject_js.is_none());
+        assert!(app.inject_js.is_none() && app.external_schemes.is_empty());
         assert_eq!(app.inject_css.as_deref(), Some("a{}"));
         assert_eq!(app.internal_hosts, ["login.x.example"]); // cleaned; the *.com wildcard dropped
     }

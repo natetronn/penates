@@ -41,6 +41,9 @@ pub struct WebApp {
     /// Extra hosts (e.g. "accounts.google.com") that stay inside the app window.
     /// The host of `url` is always internal; `*.example.com` wildcards allowed.
     pub internal_hosts: Vec<String>,
+    /// Extra link schemes (e.g. "zoommtg") the app hands to the system, beside `http`, `https`, `mailto`
+    /// and `tel`. Stored lowercase without `:`; see `normalize_scheme`.
+    pub external_schemes: Vec<String>,
     /// Keep a single window; relaunching focuses the existing one.
     pub single_instance: bool,
     pub start_maximized: bool,
@@ -94,6 +97,7 @@ impl Default for WebApp {
             inject_css: None,
             inject_js: None,
             internal_hosts: vec![],
+            external_schemes: vec![],
             single_instance: true,
             start_maximized: true,
             start_fullscreen: false,
@@ -144,6 +148,38 @@ impl WebApp {
         };
         self.own_host().is_some_and(|own| bare_host(host) == own) || self.internal_hosts.iter().any(|pat| host_matches(pat, host))
     }
+
+    /// May a link with this URL be handed to the system (browser, mail program, or the program
+    /// registered for one of `external_schemes`)? Each entry is checked again here, because a config
+    /// edited by hand is loaded without `ops::validate`: a refused scheme such as `file` never counts.
+    pub fn opens_externally(&self, target: &url::Url) -> bool {
+        let scheme = target.scheme();
+        BUILTIN_EXTERNAL_SCHEMES.contains(&scheme) || self.external_schemes.iter().any(|s| normalize_scheme(s).is_ok_and(|s| s == scheme))
+    }
+}
+
+/// Schemes every app hands to the system when a page opens them.
+pub const BUILTIN_EXTERNAL_SCHEMES: [&str; 4] = ["http", "https", "mailto", "tel"];
+
+/// Schemes no app may hand to the system: they open local files, run script, carry a whole page, or
+/// belong to the web view itself.
+const REFUSED_SCHEMES: [&str; 14] = [
+    "file", "javascript", "vbscript", "data", "blob", "about", "filesystem", "view-source", "ws", "wss", "tauri", "ipc", "asset", "smb",
+];
+
+/// Clean one external-scheme entry as typed: lowercase, without a trailing `:` or `://`. Fails for
+/// something that is not a scheme name, a scheme that is always handed over, and schemes that are
+/// refused because they open local files, run script or belong to the web view.
+pub fn normalize_scheme(input: &str) -> anyhow::Result<String> {
+    let s = input.trim().to_ascii_lowercase();
+    let s = s.strip_suffix("://").or_else(|| s.strip_suffix(':')).unwrap_or(&s);
+    let valid = s.len() <= 64
+        && s.starts_with(|c: char| c.is_ascii_lowercase())
+        && s.chars().all(|c| c.is_ascii_lowercase() || c.is_ascii_digit() || matches!(c, '+' | '-' | '.'));
+    anyhow::ensure!(valid, "'{input}' is not a link scheme (use a name like zoommtg)");
+    anyhow::ensure!(!BUILTIN_EXTERNAL_SCHEMES.contains(&s), "{s}: links are always handed to the system; leave it out");
+    anyhow::ensure!(!REFUSED_SCHEMES.contains(&s), "{s}: links cannot be handed to the system");
+    Ok(s.to_string())
 }
 
 /// `www.example.com` and `example.com` are the same site.
@@ -292,6 +328,37 @@ mod tests {
         assert_eq!(normalize_host_pattern("*.Example.com").as_deref(), Some("*.example.com"));
         assert_eq!(normalize_host_pattern("*.com"), None);
         assert_eq!(normalize_host_pattern("not a host"), None);
+    }
+
+    #[test]
+    fn schemes_are_cleaned_and_refused() {
+        assert_eq!(normalize_scheme(" Example-App:// ").unwrap(), "example-app");
+        assert_eq!(normalize_scheme("zoommtg:").unwrap(), "zoommtg");
+        assert_eq!(normalize_scheme("web+app.v2").unwrap(), "web+app.v2");
+        for bad in ["", "2app", "my app", "a/b", "file", "FILE:", "javascript", "data", "blob", "about", "smb", "https", "mailto"] {
+            assert!(normalize_scheme(bad).is_err(), "{bad}");
+        }
+    }
+
+    #[test]
+    fn external_links() {
+        let u = |s: &str| url::Url::parse(s).unwrap();
+        let mut app = WebApp::default();
+        for ok in ["https://x.y/", "http://x.y/", "mailto:a@b.c", "tel:123"] {
+            assert!(app.opens_externally(&u(ok)), "{ok}");
+        }
+        assert!(!app.opens_externally(&u("example-app://123")));
+        assert!(!app.opens_externally(&u("file:///etc/passwd")));
+        app.external_schemes = vec!["example-app".into()];
+        assert!(app.opens_externally(&u("example-app://123")));
+        assert!(app.opens_externally(&u("EXAMPLE-APP:play/1"))); // URLs lowercase their scheme
+        assert!(!app.opens_externally(&u("other-app://123")));
+        assert!(!app.opens_externally(&u("file:///etc/passwd")));
+        // A config edited by hand is not validated on load; refused schemes still never open.
+        app.external_schemes = vec!["FILE".into(), "Javascript:".into(), "Other-App://".into()];
+        assert!(!app.opens_externally(&u("file:///etc/passwd")));
+        assert!(!app.opens_externally(&u("javascript:alert(1)")));
+        assert!(app.opens_externally(&u("other-app://123")));
     }
 
     #[test]
