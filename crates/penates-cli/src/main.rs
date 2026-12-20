@@ -11,6 +11,8 @@ struct Cli {
     cmd: Cmd,
 }
 
+// Parsed once at start-up, so Create's size (many options) costs nothing worth boxing for.
+#[allow(clippy::large_enum_variant)]
 #[derive(Subcommand)]
 enum Cmd {
     /// Create a new app from a URL
