@@ -11,6 +11,10 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Version
   unless listed; `file`, `javascript`, `data`, `smb` and the web view's own schemes are refused, presets never
   set it, imports remove it, and the one-link-per-second limit still applies.
 
+### Fixed
+- No white flash before a site paints: app windows, the toolbar and popups start dark gray in dark mode and
+  white in light mode (the app's theme, or on Linux the desktop's).
+
 ### Changed
 - GitHub links and repo names use the account's lowercase name, `natetronn` (the old spelling still works).
 

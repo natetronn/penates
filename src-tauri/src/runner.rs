@@ -57,6 +57,54 @@ pub fn theme_of(name: &str) -> Option<tauri::Theme> {
     }
 }
 
+/// The desktop's light/dark choice, from the XDG settings portal (KDE, GNOME and others implement it).
+/// None when there is no preference or no portal.
+#[cfg(target_os = "linux")]
+pub fn desktop_theme() -> Option<tauri::Theme> {
+    use gtk::gio;
+    use gtk::glib::prelude::*;
+    let bus = gio::bus_get_sync(gio::BusType::Session, gio::Cancellable::NONE).ok()?;
+    let read = |method: &str| {
+        bus.call_sync(
+            Some("org.freedesktop.portal.Desktop"),
+            "/org/freedesktop/portal/desktop",
+            "org.freedesktop.portal.Settings",
+            method,
+            Some(&("org.freedesktop.appearance", "color-scheme").to_variant()),
+            None,
+            gio::DBusCallFlags::NONE,
+            1000,
+            gio::Cancellable::NONE,
+        )
+        .ok()
+    };
+    // ReadOne answers (v: u); the older Read answers (v: v: u).
+    let value = read("ReadOne").or_else(|| read("Read"))?.child_value(0);
+    let mut inner = value.as_variant()?;
+    if let Some(nested) = inner.as_variant() {
+        inner = nested;
+    }
+    match inner.get::<u32>()? {
+        1 => Some(tauri::Theme::Dark),
+        2 => Some(tauri::Theme::Light),
+        _ => None,
+    }
+}
+
+/// What an app's window and web views show before the site paints: dark gray in dark mode, white in light
+/// mode, so a dark site on a dark desktop does not flash white (nor a light one black). The mode is the app's
+/// `theme`, or on Linux the desktop's; None (the web view's own default) when it is not known, which is
+/// Windows and macOS following the system.
+fn start_background(cfg: &WebApp) -> Option<tauri::window::Color> {
+    let theme = theme_of(&cfg.theme);
+    #[cfg(target_os = "linux")]
+    let theme = theme.or_else(desktop_theme);
+    Some(match theme? {
+        tauri::Theme::Dark => tauri::window::Color(0x1b, 0x1b, 0x1b, 0xff),
+        _ => tauri::window::Color(0xff, 0xff, 0xff, 0xff),
+    })
+}
+
 /// Stable 16-byte data-store id per app (macOS WKWebView profiles). Built everywhere so it is tested.
 #[cfg_attr(not(target_os = "macos"), allow(dead_code))]
 fn id_bytes(id: &str) -> [u8; 16] {
@@ -311,6 +359,9 @@ macro_rules! with_rules {
     ($b:expr, $cfg:expr, $visited:expr, $handle:expr, $toolbar:expr) => {{
         let cfg: &WebApp = $cfg;
         let mut b = $b.initialization_script(navigation_script(&cfg.url, $toolbar));
+        if let Some(c) = start_background(cfg) {
+            b = b.background_color(c);
+        }
         if cfg.external_links_in_browser {
             b = b.initialization_script(link_guard_script(cfg));
         }
@@ -461,7 +512,8 @@ fn build_toolbar_window(
     visited: &Visited,
     url: url::Url,
 ) -> tauri::Result<(tauri::Window, tauri::Webview)> {
-    let window = tauri::window::WindowBuilder::new(app, "main")
+    let background = start_background(cfg);
+    let mut window = tauri::window::WindowBuilder::new(app, "main")
         .title(&cfg.name)
         .theme(theme_of(&cfg.theme))
         .inner_size(cfg.width, cfg.height)
@@ -470,10 +522,13 @@ fn build_toolbar_window(
         .resizable(cfg.resizable)
         .always_on_top(cfg.always_on_top)
         .decorations(cfg.decorations)
-        .visible(cfg.start_as != "tray")
-        .build()?;
+        .visible(cfg.start_as != "tray");
+    let mut bar = WebviewBuilder::new("toolbar", WebviewUrl::App("toolbar.html".into()));
+    if let Some(c) = background {
+        (window, bar) = (window.background_color(c), bar.background_color(c));
+    }
+    let window = window.build()?;
     let size = window.inner_size()?.to_logical::<f64>(window.scale_factor()?);
-    let bar = WebviewBuilder::new("toolbar", WebviewUrl::App("toolbar.html".into()));
     let toolbar = window.add_child(bar, LogicalPosition::new(0.0, 0.0), LogicalSize::new(size.width, TOOLBAR_HEIGHT))?;
     // On Linux both views are packed into the window's vertical box, which shares the height equally
     // and ignores bounds: the toolbar keeps its own height and the site takes the rest. (Windows and

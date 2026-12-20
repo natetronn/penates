@@ -22,6 +22,8 @@ Saved in `settings.toml` under `[appearance]` and applied by setting three attri
 
 **Platform note:** this works through Tauri's window theme API, which is honored on Windows and macOS. On Linux, WebKitGTK takes light or dark from the desktop (KDE reports it through the settings portal), so the setting does not change what a site sees. This was tested: a probe page reported dark with the app set to light, with and without a GTK theme override.
 
+**Before the site paints**, the window, the site's web view, the toolbar and popups show dark gray (`#1b1b1b`) in dark mode and white in light mode, so a dark site on a dark desktop does not flash white. The mode is the app's `theme`; with `system`, Linux asks the desktop (the settings portal, as the manager does), while Windows and macOS keep their web view's default (macOS also has no web view background in Tauri; its window gets the color when the theme is set).
+
 ## 4. Toolbar Color
 Settings → Appearance → **Toolbar Color** sets the default for every app with a toolbar: **Match each site** or
 **Penates colors**. Each app can choose its own under Edit → Window: the default, the site's, Penates's, or a
