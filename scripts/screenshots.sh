@@ -11,6 +11,13 @@ GITHUB_REF_TYPE=tag GITHUB_REF_NAME="v$ver" cargo build --release --workspace --
 work="$(mktemp -d)"
 trap 'rm -rf "$work"' EXIT
 cp target/release/penates target/release/penates-desktop "$work/"
+# Built on Nix/NixOS (inside `nix develop`), the programs use the Nix store's loader and libraries, which the Arch
+# container lacks: point them at the standard loader so the container's own libraries are used.
+for f in "$work/penates" "$work/penates-desktop"; do
+  if patchelf --print-interpreter "$f" 2>/dev/null | grep -q '^/nix/store/'; then
+    patchelf --set-interpreter /lib64/ld-linux-x86-64.so.2 --remove-rpath "$f"
+  fi
+done
 cat > "$work/inside.sh" <<'INSIDE'
 set -euo pipefail
 pacman -Syu --noconfirm --needed webkit2gtk-4.1 libayatana-appindicator xorg-server-xvfb imagemagick dbus noto-fonts >/dev/null
